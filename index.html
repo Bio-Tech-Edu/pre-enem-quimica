@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENEM Quest — Química | Portal</title>
+<style>
+  *{margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif;}
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .portal{
+    max-width:1000px; width:100%; text-align:center;
+    background:rgba(255,255,255,.05); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15); border-radius:20px;
+    padding:50px 35px; box-shadow:0 10px 40px rgba(0,0,0,.4);
+  }
+  h1{
+    font-size:2.8em;
+    background:linear-gradient(90deg,#00ffd5,#ffd700,#ff6b9d);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:15px;
+  }
+  .subtitle{ font-size:1.2em; opacity:.85; margin-bottom:10px;}
+  .enem-badge{
+    display:inline-block; background:rgba(0,150,255,.2); color:#74b9ff;
+    border:1px solid #74b9ff; padding:5px 15px; border-radius:20px;
+    font-size:.9em; margin-bottom:30px; font-weight:bold;
+  }
+  .lessons{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+    gap:25px; margin-top:30px;
+  }
+  .lesson-card{
+    background:linear-gradient(135deg, rgba(0,255,213,.1), rgba(255,107,157,.1));
+    border:2px solid #00ffd5; border-radius:18px;
+    padding:30px 25px; cursor:pointer;
+    transition:all .3s; text-decoration:none; color:#fff;
+    display:block;
+  }
+  .lesson-card:hover{
+    transform:translateY(-8px) scale(1.02);
+    box-shadow:0 15px 40px rgba(0,255,213,.4);
+  }
+  .lesson-card.organic{
+    border-color:#7bed9f;
+    background:linear-gradient(135deg, rgba(123,237,159,.1), rgba(255,204,0,.1));
+  }
+  .lesson-card.organic:hover{
+    box-shadow:0 15px 40px rgba(123,237,159,.4);
+  }
+  .lesson-icon{ font-size:4em; margin-bottom:15px;}
+  .lesson-card h2{ color:#ffd700; margin-bottom:12px;}
+  .lesson-card p{ line-height:1.6; opacity:.9; margin-bottom:20px;}
+  .play-btn{
+    display:inline-block;
+    background:linear-gradient(135deg,#00ffd5,#ff6b9d);
+    color:#000; padding:12px 30px; border-radius:25px;
+    font-weight:bold; font-size:1.1em;
+  }
+  .lesson-card.organic .play-btn{
+    background:linear-gradient(135deg,#7bed9f,#ffcc00);
+  }
+  .features{
+    margin-top:40px; padding:20px;
+    background:rgba(0,0,0,.3); border-radius:15px;
+    text-align:left;
+  }
+  .features h3{ color:#00ffd5; margin-bottom:10px;}
+  .features ul{ margin-left:20px; line-height:1.9;}
+  .footer{
+    margin-top:30px; opacity:.6; font-size:.9em;
+  }
+  .footer a{ color:#74b9ff; text-decoration:none;}
+  .footer a:hover{ text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="portal">
+  <h1>⚗️ ENEM Quest — Química</h1>
+  <p class="subtitle">Aulas gamificadas para 2º e 3º ano do Ensino Médio</p>
+  <div class="enem-badge">📝 Questões no padrão oficial INEP/ENEM</div>
+
+  <div class="lessons">
+    <a href="licao20-calculos-quimicos.html" class="lesson-card">
+      <div class="lesson-icon">🧮</div>
+      <h2>Lição 20</h2>
+      <h3>Cálculos Químicos</h3>
+      <p>Massa atômica, mol, constante de Avogadro, massa molar e cálculo estequiométrico.</p>
+      <span class="play-btn">▶️ Iniciar Quest</span>
+    </a>
+
+    <a href="aulao-organica-solubilidade.html" class="lesson-card organic">
+      <div class="lesson-icon">🧪</div>
+      <h2>Aulão</h2>
+      <h3>Química Orgânica & Solubilidade</h3>
+      <p>Hidrocarbonetos, grupos funcionais, polaridade e a regra "semelhante dissolve semelhante".</p>
+      <span class="play-btn">▶️ Iniciar Quest</span>
+    </a>
+  </div>
+
+  <div class="features">
+    <h3>🎮 Recursos das Apresentações</h3>
+    <ul>
+      <li>📖 <strong>Storytelling ramificado</strong> — você toma decisões que afetam o caminho</li>
+      <li>🧪 <strong>Conceito + Cálculo + Exemplo do cotidiano</strong> em cada tópico</li>
+      <li>📝 <strong>Questões no padrão ENEM/INEP</strong> — contexto real → dados → pergunta direta → 5 alternativas (A-E)</li>
+      <li>⚔️ <strong>Sistema "Duelo contra o Boss"</strong> com 3 níveis fáceis, 2 médios e 1 difícil bônus</li>
+      <li>🏆 <strong>Boss Final secreto</strong> — só desbloqueia se você acertar todos os 5 desafios anteriores</li>
+      <li>⭐ <strong>Sistema de XP, vidas e mapa de progresso</strong></li>
+      <li>💡 <strong>Feedback comentado</strong> com resolução passo a passo</li>
+      <li>📱 100% responsivo — funciona em celular, tablet e PC</li>
+      <li>🌐 Funciona offline — basta abrir no navegador</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    Desenvolvido para preparação ao Exame Nacional do Ensino Médio (ENEM) 🇧🇷<br>
+    Padrão de questões inspirado nas provas oficiais do <a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos" target="_blank">INEP — Provas e Gabaritos</a>
+  </div>
+</div>
+</body>
+</html>

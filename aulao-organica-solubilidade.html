@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aulão: Química Orgânica e Solubilidade | ENEM Quest</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  :root{
+    --bg1:#1a2a6c; --bg2:#b21f1f; --bg3:#0f3460;
+    --accent:#00ffd5; --accent2:#ffcc00; --gold:#ffd700;
+    --danger:#ff4757; --success:#2ed573; --warning:#ffa502;
+    --organic:#7bed9f;
+  }
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f0c29,#3a1c71,#0f3460);
+    color:#fff; overflow-x:hidden; padding:20px;
+  }
+  .container{ max-width:1100px; margin:0 auto; }
+
+  .hud{
+    position:sticky; top:10px; z-index:100;
+    background:rgba(0,0,0,.75); backdrop-filter:blur(10px);
+    border:2px solid var(--organic); border-radius:15px;
+    padding:12px 20px; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;
+    box-shadow:0 0 20px rgba(123,237,159,.3);
+  }
+  .hud-item{ display:flex; align-items:center; gap:8px; font-weight:bold;}
+  .hud-item .icon{ font-size:1.5em; }
+  .xp-bar{
+    width:200px; height:18px; background:#222; border-radius:10px;
+    border:1px solid var(--organic); overflow:hidden; position:relative;
+  }
+  .xp-fill{
+    height:100%; background:linear-gradient(90deg,var(--organic),var(--accent));
+    width:0%; transition:width .6s ease;
+  }
+
+  .scene{
+    display:none; animation:fadeIn .6s ease;
+    background:rgba(255,255,255,.05); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15); border-radius:20px;
+    padding:35px; margin-bottom:20px;
+    box-shadow:0 10px 40px rgba(0,0,0,.3);
+  }
+  .scene.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+  h1{
+    font-size:2.4em; background:linear-gradient(90deg,var(--organic),var(--accent2));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text; margin-bottom:15px;
+  }
+  h2{ color:var(--organic); margin:20px 0 12px; font-size:1.6em;}
+  h3{ color:var(--accent2); margin:15px 0 10px;}
+  p{ line-height:1.8; margin:10px 0; font-size:1.05em;}
+
+  .story-box{
+    background:linear-gradient(135deg,rgba(123,237,159,.15),rgba(255,204,0,.1));
+    border-left:5px solid var(--organic); padding:20px;
+    border-radius:10px; margin:15px 0; font-style:italic;
+  }
+  .narrator{ color:var(--accent2); font-weight:bold; font-style:normal;}
+
+  .concept-box{
+    background:rgba(0,0,0,.4); border:1px solid var(--organic);
+    border-radius:12px; padding:20px; margin:15px 0;
+  }
+  .formula{
+    background:linear-gradient(135deg,#1a1a2e,#16213e);
+    border:2px dashed var(--accent2); border-radius:10px;
+    padding:18px; margin:15px 0; text-align:center;
+    font-size:1.15em; font-family:'Courier New', monospace;
+    color:var(--accent2);
+  }
+  .example-box{
+    background:rgba(46,213,115,.1); border:1px solid var(--success);
+    border-radius:12px; padding:20px; margin:15px 0;
+  }
+  .daily-life{
+    background:rgba(255,165,2,.1); border:1px solid var(--warning);
+    border-radius:12px; padding:20px; margin:15px 0;
+  }
+  .daily-life::before{ content:'🌍 No dia a dia: '; font-weight:bold; color:var(--warning);}
+
+  .btn{
+    background:linear-gradient(135deg,var(--organic),var(--accent));
+    color:#000; border:none; padding:14px 28px; border-radius:30px;
+    font-size:1.05em; font-weight:bold; cursor:pointer;
+    margin:8px; transition:all .3s; box-shadow:0 5px 15px rgba(123,237,159,.4);
+  }
+  .btn:hover{ transform:translateY(-3px); box-shadow:0 8px 25px rgba(123,237,159,.6);}
+  .btn-secondary{ background:linear-gradient(135deg,#74b9ff,#a29bfe); }
+  .btn-danger{ background:linear-gradient(135deg,#ff4757,#ff6b9d); color:#fff;}
+
+  .choices{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:25px 0;}
+  .path-card{
+    background:linear-gradient(135deg,rgba(116,185,255,.15),rgba(162,155,254,.15));
+    border:2px solid #74b9ff; border-radius:15px; padding:20px;
+    margin:10px; flex:1; min-width:280px; cursor:pointer;
+    transition:all .3s;
+  }
+  .path-card:hover{ transform:scale(1.03); border-color:var(--organic);}
+
+  .boss-arena{
+    background:linear-gradient(135deg,#2d3436,#0f3460);
+    border:3px solid var(--accent2); border-radius:20px;
+    padding:25px; margin:20px 0; position:relative; overflow:hidden;
+  }
+  .boss-info{ display:flex; align-items:center; gap:20px; margin-bottom:20px;}
+  .boss-avatar{
+    font-size:4em; animation:bossFloat 3s ease-in-out infinite;
+    filter:drop-shadow(0 0 15px var(--accent2));
+  }
+  @keyframes bossFloat{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+  .boss-hp{ flex:1;}
+  .boss-hp-bar{
+    width:100%; height:25px; background:#222; border:2px solid var(--accent2);
+    border-radius:12px; overflow:hidden;
+  }
+  .boss-hp-fill{
+    height:100%; background:linear-gradient(90deg,var(--danger),var(--accent2));
+    width:100%; transition:width .8s ease;
+  }
+  .boss-name{ font-size:1.4em; color:var(--gold); margin-bottom:5px;}
+
+  .quiz-question{ background:rgba(0,0,0,.5); border-radius:12px; padding:25px; margin:15px 0;}
+  .quiz-question p{ text-align:justify; line-height:1.7;}
+  .options{ display:flex; flex-direction:column; gap:10px; margin-top:15px;}
+  .option{
+    background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2);
+    padding:14px 18px; border-radius:10px; cursor:pointer;
+    transition:all .25s; font-size:1em;
+  }
+  .option:hover{ background:rgba(123,237,159,.15); border-color:var(--organic); transform:translateX(5px);}
+  .option.correct{ background:rgba(46,213,115,.3); border-color:var(--success); animation:correctPulse .6s;}
+  .option.wrong{ background:rgba(255,71,87,.3); border-color:var(--danger); animation:wrongShake .5s;}
+  @keyframes correctPulse{ 0%{transform:scale(1);} 50%{transform:scale(1.05);} 100%{transform:scale(1);} }
+  @keyframes wrongShake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
+
+  .feedback{ margin-top:15px; padding:15px; border-radius:10px; display:none;}
+  .feedback.show{ display:block;}
+  .feedback.correct{ background:rgba(46,213,115,.2); border-left:4px solid var(--success);}
+  .feedback.wrong{ background:rgba(255,71,87,.2); border-left:4px solid var(--danger);}
+
+  .badge{ display:inline-block; padding:4px 12px; border-radius:15px; font-size:.85em; font-weight:bold; margin-left:10px;}
+  .badge-easy{ background:#2ed573; color:#000;}
+  .badge-medium{ background:#ffa502; color:#000;}
+  .badge-hard{ background:#ff4757; color:#fff;}
+  .badge-bonus{ background:linear-gradient(90deg,var(--gold),#ff6b9d); color:#000; animation:goldGlow 2s infinite;}
+  @keyframes goldGlow{ 0%,100%{box-shadow:0 0 5px var(--gold);} 50%{box-shadow:0 0 20px var(--gold);} }
+
+  .enem-tag{
+    display:inline-block; background:rgba(0,150,255,.2); color:#74b9ff;
+    border:1px solid #74b9ff; padding:3px 10px; border-radius:12px;
+    font-size:.8em; margin-bottom:10px; font-weight:bold;
+  }
+
+  .victory-screen{
+    text-align:center; padding:40px;
+    background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(123,237,159,.15));
+    border:3px solid var(--gold); border-radius:20px;
+  }
+  .trophy{ font-size:6em; animation:trophyBounce 1.5s ease infinite; filter:drop-shadow(0 0 20px var(--gold));}
+  @keyframes trophyBounce{ 0%,100%{transform:translateY(0) rotate(0);} 50%{transform:translateY(-15px) rotate(10deg);} }
+
+  .lives{ display:inline-flex; gap:5px;}
+  .heart{ font-size:1.4em; transition:all .3s;}
+  .heart.lost{ filter:grayscale(1); opacity:.3; transform:scale(.7);}
+
+  .progress-map{
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(0,0,0,.3); padding:15px; border-radius:15px;
+    margin:15px 0; flex-wrap:wrap; gap:10px;
+  }
+  .map-node{
+    width:45px; height:45px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#333; border:2px solid #555; font-weight:bold;
+  }
+  .map-node.completed{ background:var(--success); border-color:var(--success); box-shadow:0 0 15px var(--success);}
+  .map-node.current{ background:var(--organic); border-color:var(--organic); animation:pulse 1.5s infinite; color:#000;}
+  .map-node.locked{ opacity:.4;}
+  @keyframes pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+
+  ul, ol{ margin:10px 0 10px 25px; line-height:1.8;}
+  li{ margin:5px 0;}
+
+  .fg-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:12px; margin:15px 0;
+  }
+  .fg-card{
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    border:1px solid var(--organic); border-radius:10px;
+    padding:15px; text-align:center;
+  }
+  .fg-card .group-name{ color:var(--accent2); font-weight:bold; margin-bottom:5px;}
+  .fg-card .group-formula{ font-family:'Courier New', monospace; color:var(--organic); font-size:1.1em;}
+  .fg-card .group-ex{ font-size:.9em; opacity:.85; margin-top:5px;}
+
+  .polarity-demo{
+    display:flex; justify-content:space-around; align-items:center;
+    background:rgba(0,0,0,.4); padding:20px; border-radius:15px;
+    margin:15px 0; flex-wrap:wrap; gap:15px;
+  }
+  .polar-side, .nonpolar-side{
+    flex:1; min-width:200px; text-align:center; padding:15px;
+    border-radius:12px;
+  }
+  .polar-side{ background:rgba(0,255,213,.15); border:2px solid var(--accent);}
+  .nonpolar-side{ background:rgba(255,165,2,.15); border:2px solid var(--warning);}
+
+  .achievement-popup{
+    position:fixed; top:80px; right:20px;
+    background:linear-gradient(135deg,var(--gold),#ff9800);
+    color:#000; padding:15px 25px; border-radius:12px;
+    font-weight:bold; box-shadow:0 5px 20px rgba(255,215,0,.5);
+    transform:translateX(400px); transition:transform .5s; z-index:1000;
+  }
+  .achievement-popup.show{ transform:translateX(0);}
+
+  table{ width:100%; border-collapse:collapse; margin:15px 0;}
+  th, td{ padding:10px; border:1px solid rgba(255,255,255,.2); text-align:center;}
+  th{ background:rgba(0,0,0,.4); color:var(--accent2);}
+
+  @media (max-width:600px){
+    h1{ font-size:1.7em;}
+    .scene{ padding:20px;}
+    .hud{ font-size:.85em;}
+    .xp-bar{ width:120px;}
+    .quiz-question{ padding:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="hud">
+    <div class="hud-item">
+      <span class="icon">🧪</span>
+      <span>Quest: <strong>Química Orgânica</strong></span>
+    </div>
+    <div class="hud-item">
+      <span class="icon">⭐</span>
+      <span>XP:</span>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <span id="xpText">0/130</span>
+    </div>
+    <div class="hud-item">
+      <span class="icon">❤️</span>
+      <div class="lives" id="lives">
+        <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="achievement-popup" id="achievement"></div>
+
+  <!-- ========== CENA 0: INTRO ========== -->
+  <div class="scene active" id="scene-intro">
+    <h1>🧪 Aulão — Química Orgânica & Solubilidade</h1>
+    <div class="story-box">
+      <p><span class="narrator">🌿 Narrador:</span> A floresta amazônica esconde a <strong>Selva do Carbono</strong> — terra natal de bilhões de compostos orgânicos. Para chegar ao topo, você terá que entender a química da vida: os <em>hidrocarbonetos</em>, os <em>grupos funcionais</em> e o segredo de por que <em>"água e óleo não se misturam"</em>.</p>
+      <p>🎯 <strong>Sua missão:</strong> Atravessar 4 zonas da Selva do Carbono e derrotar o Boss Final no laboratório clandestino do <strong>"Doutor Apolar"</strong> em uma questão completa estilo ENEM/INEP!</p>
+    </div>
+
+    <h2>📍 Trilha da Aventura</h2>
+    <div class="progress-map" id="progressMap">
+      <div class="map-node current" data-node="1">1</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="2">2</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="3">3</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="4">4</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="5">👑</div>
+    </div>
+
+    <div class="concept-box">
+      <h3>🎮 Regras da Selva</h3>
+      <ul>
+        <li><strong>Storytelling ramificado:</strong> você escolherá rotas pela selva.</li>
+        <li><strong>3 desafios fáceis</strong> + <strong>2 médios</strong> + <strong>1 BOSS BÔNUS</strong> (só desbloqueia se acertar todos os 5 anteriores).</li>
+        <li>+10 XP por desafio fácil, +20 XP por médio, +40 XP pelo Boss.</li>
+        <li>3 ❤️ disponíveis. Cada erro custa uma vida.</li>
+        <li>📚 <strong>Padrão ENEM/INEP:</strong> as questões partem de um contexto real (biocombustíveis, fármacos, ambiente) → trazem dados → fazem uma pergunta direta com 5 alternativas.</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn" onclick="goScene('zona1')">🌿 Entrar na Selva</button>
+    </div>
+  </div>
+
+  <!-- ========== ZONA 1: O QUE É QUÍMICA ORGÂNICA ========== -->
+  <div class="scene" id="scene-zona1">
+    <h1>🌿 Zona I — Reino do Carbono</h1>
+    <div class="story-box">
+      <p><span class="narrator">🧓 Sábio Kekulé:</span> "Bem-vindo à Selva do Carbono! Aqui mora o elemento mais versátil da química — o <strong>Carbono</strong>. Ele é a base de TUDO que é vivo: seu DNA, sua comida, sua roupa, seu combustível!"</p>
+    </div>
+
+    <h2>📘 O que é Química Orgânica?</h2>
+    <div class="concept-box">
+      <p>A <strong>Química Orgânica</strong> estuda os compostos do <strong>Carbono</strong> — exceto alguns considerados inorgânicos (CO, CO₂, carbonatos, etc.).</p>
+      <h3>⚡ Por que o Carbono é tão especial?</h3>
+      <ul>
+        <li>Faz <strong>4 ligações</strong> covalentes estáveis.</li>
+        <li>Liga-se a outros carbonos formando <strong>cadeias longas, ramificadas ou cíclicas</strong>.</li>
+        <li>Forma <strong>ligações simples (—), duplas (=) e triplas (≡)</strong>.</li>
+        <li>Pode formar <strong>milhões de compostos diferentes</strong>!</li>
+      </ul>
+    </div>
+
+    <h2>🌱 Hidrocarbonetos (HC)</h2>
+    <div class="concept-box">
+      <p>Compostos formados <strong>somente por C e H</strong>. São a "base" da química orgânica.</p>
+      <table>
+        <tr><th>Classe</th><th>Tipo de Ligação</th><th>Exemplo</th></tr>
+        <tr><td>Alcano</td><td>Só simples</td><td>Metano (CH₄), gás propano (C₃H₈)</td></tr>
+        <tr><td>Alceno</td><td>1 dupla</td><td>Eteno (C₂H₄), amadurece frutas</td></tr>
+        <tr><td>Alcino</td><td>1 tripla</td><td>Acetileno (C₂H₂), maçarico</td></tr>
+        <tr><td>Aromático</td><td>Anel benzênico</td><td>Benzeno (C₆H₆)</td></tr>
+      </table>
+    </div>
+
+    <h3>🧮 Exemplo: Nomenclatura básica</h3>
+    <div class="example-box">
+      <p><strong>Como nomear um alcano de 3 carbonos?</strong></p>
+      <p>Prefixo (n° de C): met=1, et=2, prop=3, but=4, pent=5...</p>
+      <p>Sufixo: -ano (simples), -eno (dupla), -ino (tripla)</p>
+      <p>3 carbonos + simples = prop + ano = <strong>propano</strong> (C₃H₈)</p>
+    </div>
+
+    <div class="daily-life">
+      O <strong>etanol</strong> (C₂H₅OH) que abastece seu carro, o <strong>metano</strong> (CH₄) do biogás, o <strong>propano e butano</strong> do gás GLP de cozinha — todos são compostos orgânicos!
+    </div>
+
+    <h2>🔱 Escolha sua rota:</h2>
+    <div class="choices">
+      <div class="path-card" onclick="goScene('desafio1')">
+        <h3>🏃 Trilha Curta</h3>
+        <p>Vá direto ao desafio!</p>
+      </div>
+      <div class="path-card" onclick="goScene('revisao1')">
+        <h3>🌳 Trilha das Plantas</h3>
+        <p>Veja mais exemplos da natureza.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene" id="scene-revisao1">
+    <h1>🌳 Curiosidades da Selva</h1>
+    <div class="example-box">
+      <p>🍌 <strong>Eteno (etileno):</strong> as bananas o liberam para amadurecer. Por isso, colocar uma banana madura junto com frutas verdes acelera o amadurecimento!</p>
+      <p>🔥 <strong>Metano:</strong> é o que faz as vacas serem "vilãs do clima" — soltam toneladas de metano (gás de efeito estufa).</p>
+      <p>💎 <strong>Diamante e grafite:</strong> são feitos SÓ de carbono, mas com arranjos diferentes!</p>
+    </div>
+    <div style="background:rgba(255,215,0,.1); padding:15px; border-radius:10px; border-left:4px solid var(--gold);">
+      🏅 <strong>+5 XP por explorar a natureza!</strong>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="addXP(5); goScene('desafio1')">⚔️ Encarar o desafio</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 1 — FÁCIL (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio1">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🦎</div>
+        <div class="boss-hp">
+          <div class="boss-name">Lagarto da Cadeia <span class="badge badge-easy">FÁCIL</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp1" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Hidrocarbonetos e Amadurecimento de Frutas</span>
+        <h3>🎯 Desafio 1/6</h3>
+        <p>O processo de amadurecimento de frutas como bananas, maçãs e tomates é controlado pela liberação natural de um hidrocarboneto gasoso conhecido como <strong>etileno</strong>. Esse composto, produzido pelas próprias plantas, atua como um hormônio vegetal e estimula reações bioquímicas que levam ao amolecimento da polpa, ao desenvolvimento da cor característica e à produção de açúcares. Por essa razão, distribuidoras de alimentos utilizam câmaras de etileno para controlar o tempo de maturação dos frutos durante o transporte. A fórmula molecular do etileno é <strong>C₂H₄</strong>, com a seguinte representação estrutural:</p>
+        <div class="formula" style="font-size:1.05em;">H₂C=CH₂</div>
+        <p><em>Com base nessa estrutura, o etileno pode ser corretamente classificado como um hidrocarboneto do tipo:</em></p>
+        <div class="options" id="opts1">
+          <div class="option" onclick="answerQ(this, false, 1)">A) Alcano, por possuir apenas ligações simples entre carbonos.</div>
+          <div class="option" onclick="answerQ(this, true, 1)">B) Alceno, por apresentar uma ligação dupla entre carbonos.</div>
+          <div class="option" onclick="answerQ(this, false, 1)">C) Alcino, por apresentar uma ligação tripla entre carbonos.</div>
+          <div class="option" onclick="answerQ(this, false, 1)">D) Aromático, por possuir anel benzênico em sua estrutura.</div>
+          <div class="option" onclick="answerQ(this, false, 1)">E) Álcool, por conter oxigênio em sua composição.</div>
+        </div>
+        <div class="feedback" id="fb1"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next1">
+        <button class="btn" onclick="goScene('zona2')">▶️ Avançar à Zona II</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ZONA 2: GRUPOS FUNCIONAIS ========== -->
+  <div class="scene" id="scene-zona2">
+    <h1>🌿 Zona II — Os Grupos Funcionais</h1>
+    <div class="story-box">
+      <p><span class="narrator">🧪 Mestra das Folhas:</span> "Quando um hidrocarboneto recebe um 'acessório' — um grupo de átomos especial — vira uma nova classe de composto. Esse 'acessório' é o <strong>grupo funcional</strong>!"</p>
+    </div>
+
+    <h2>📘 Principais Grupos Funcionais</h2>
+    <div class="fg-grid">
+      <div class="fg-card">
+        <div class="group-name">Álcool</div>
+        <div class="group-formula">R—OH</div>
+        <div class="group-ex">Etanol (bebidas, combustível)</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Aldeído</div>
+        <div class="group-formula">R—CHO</div>
+        <div class="group-ex">Formol (conservação)</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Cetona</div>
+        <div class="group-formula">R—CO—R'</div>
+        <div class="group-ex">Acetona (esmalte)</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Ácido Carboxílico</div>
+        <div class="group-formula">R—COOH</div>
+        <div class="group-ex">Vinagre (ác. acético)</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Éster</div>
+        <div class="group-formula">R—COO—R'</div>
+        <div class="group-ex">Aromas de frutas</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Éter</div>
+        <div class="group-formula">R—O—R'</div>
+        <div class="group-ex">Éter etílico (anestésico)</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Amina</div>
+        <div class="group-formula">R—NH₂</div>
+        <div class="group-ex">Anilina, aminoácidos</div>
+      </div>
+      <div class="fg-card">
+        <div class="group-name">Amida</div>
+        <div class="group-formula">R—CONH₂</div>
+        <div class="group-ex">Ureia, paracetamol</div>
+      </div>
+    </div>
+
+    <div class="daily-life">
+      O cheirinho de banana = <strong>éster</strong> (acetato de isoamila). O vinagre na salada = <strong>ácido carboxílico</strong>. O álcool gel = <strong>etanol</strong> (álcool). A Aspirina = <strong>éster + ácido</strong>!
+    </div>
+
+    <h3>🧮 Identificação prática</h3>
+    <div class="example-box">
+      <p><strong>Identifique:</strong> CH₃—CH₂—COOH</p>
+      <p>Possui o grupo —COOH → <strong>ácido carboxílico</strong> (ácido propanoico, ou propiônico — usado como conservante!)</p>
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="goScene('desafio2')">⚔️ Desafio da Zona II</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 2 — FÁCIL (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio2">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🐍</div>
+        <div class="boss-hp">
+          <div class="boss-name">Cobra Funcional <span class="badge badge-easy">FÁCIL</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp2" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Funções Orgânicas no Vinagre</span>
+        <h3>🎯 Desafio 2/6</h3>
+        <p>O vinagre é um tempero muito utilizado na culinária brasileira para conservação de alimentos e preparo de molhos. Esse produto é obtido por meio da fermentação acética de bebidas alcoólicas, na qual o etanol é oxidado por bactérias do gênero <em>Acetobacter</em>, resultando em uma solução aquosa cujo componente ativo principal é o <strong>ácido acético</strong>, com fórmula estrutural representada abaixo:</p>
+        <div class="formula" style="font-size:1.05em;">CH₃—COOH</div>
+        <p>A presença desse composto orgânico confere ao vinagre o sabor azedo característico e a propriedade conservante. A indústria alimentícia regulamenta a concentração mínima desse ácido nos vinagres comercializados, garantindo seu efeito antibacteriano nos alimentos.</p>
+        <p><em>O ácido acético, principal constituinte do vinagre, pertence à função orgânica:</em></p>
+        <div class="options" id="opts2">
+          <div class="option" onclick="answerQ(this, false, 2)">A) Álcool</div>
+          <div class="option" onclick="answerQ(this, false, 2)">B) Éster</div>
+          <div class="option" onclick="answerQ(this, true, 2)">C) Ácido carboxílico</div>
+          <div class="option" onclick="answerQ(this, false, 2)">D) Aldeído</div>
+          <div class="option" onclick="answerQ(this, false, 2)">E) Cetona</div>
+        </div>
+        <div class="feedback" id="fb2"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next2">
+        <button class="btn" onclick="goScene('zona3')">▶️ Avançar à Zona III</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ZONA 3: POLARIDADE E SOLUBILIDADE ========== -->
+  <div class="scene" id="scene-zona3">
+    <h1>🌿 Zona III — O Mistério da Solubilidade</h1>
+    <div class="story-box">
+      <p><span class="narrator">💧 Espírito da Água:</span> "Por que açúcar dissolve na água, mas óleo não? A resposta está na <strong>polaridade</strong> das moléculas!"</p>
+    </div>
+
+    <h2>📘 Polaridade das Moléculas</h2>
+    <div class="concept-box">
+      <p>Uma molécula é <strong>polar</strong> quando tem distribuição desigual de cargas (um lado mais positivo, outro mais negativo). É <strong>apolar</strong> quando as cargas estão equilibradas.</p>
+
+      <div class="polarity-demo">
+        <div class="polar-side">
+          <h3 style="color:var(--accent);">💧 Polar</h3>
+          <p><strong>Água (H₂O)</strong></p>
+          <p>Etanol, açúcar, sal</p>
+          <p style="font-size:.9em;">Dissolvem em água ✅</p>
+        </div>
+        <div class="nonpolar-side">
+          <h3 style="color:var(--warning);">🛢️ Apolar</h3>
+          <p><strong>Óleo, gasolina</strong></p>
+          <p>Hidrocarbonetos, ceras, gorduras</p>
+          <p style="font-size:.9em;">NÃO dissolvem em água ❌</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>⭐ A Regra de Ouro da Solubilidade</h2>
+    <div class="formula">
+      "Semelhante dissolve semelhante"<br>
+      Polar dissolve polar 🔵🔵<br>
+      Apolar dissolve apolar 🟠🟠<br>
+      Polar + Apolar = não se misturam ❌
+    </div>
+
+    <h3>🧮 Análise prática</h3>
+    <div class="example-box">
+      <p><strong>Por que o etanol (C₂H₅OH) dissolve tanto na água quanto na gasolina?</strong></p>
+      <p>O etanol tem uma parte <em>polar</em> (—OH, que faz ligação de H com a água) e uma parte <em>apolar</em> (cadeia carbônica —CH₂CH₃, que interage com a gasolina). Por isso é "anfifílico"!</p>
+      <p>É exatamente por isso que ele é usado para detectar "gasolina adulterada" — o teste do etanol! 🚗</p>
+    </div>
+
+    <div class="daily-life">
+      🧼 <strong>O sabão</strong> tem uma "cabeça polar" (dissolve em água) e uma "cauda apolar" (dissolve em gordura). Por isso ele consegue retirar a sujeira oleosa de suas mãos!
+    </div>
+
+    <h2>🧪 Solubilidade dos compostos orgânicos</h2>
+    <div class="concept-box">
+      <p>Em compostos orgânicos, a regra é:</p>
+      <ul>
+        <li><strong>Cadeia curta + grupo polar (—OH, —COOH, —NH₂)</strong> → solúvel em água.</li>
+        <li><strong>Cadeia longa</strong> → predomina o caráter apolar → insolúvel em água.</li>
+      </ul>
+      <p>Exemplo: Metanol (CH₃OH) dissolve totalmente em água. Já o octanol (C₈H₁₇OH) quase não dissolve!</p>
+    </div>
+
+    <h2>🔱 Escolha sua rota:</h2>
+    <div class="choices">
+      <div class="path-card" onclick="goScene('desafio3')">
+        <h3>💧 Caminho da Água</h3>
+        <p>Vá direto ao desafio!</p>
+      </div>
+      <div class="path-card" onclick="goScene('revisao3')">
+        <h3>🛢️ Caminho do Óleo</h3>
+        <p>Veja um experimento prático.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene" id="scene-revisao3">
+    <h1>🧪 Experimento Mental</h1>
+    <div class="example-box">
+      <p><strong>Vazamento de óleo no mar 🌊:</strong></p>
+      <p>Quando um navio derrama petróleo, o óleo (apolar) NÃO se mistura à água (polar) e fica flutuando — porque é menos denso E apolar.</p>
+      <p>Por isso usam <strong>detergentes</strong> (que têm parte polar + parte apolar) para dispersar a mancha!</p>
+    </div>
+    <div style="background:rgba(255,215,0,.1); padding:15px; border-radius:10px; border-left:4px solid var(--gold);">
+      🏅 <strong>+5 XP por consciência ambiental!</strong>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="addXP(5); goScene('desafio3')">⚔️ Encarar o desafio</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 3 — FÁCIL (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio3">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🦂</div>
+        <div class="boss-hp">
+          <div class="boss-name">Escorpião Apolar <span class="badge badge-easy">FÁCIL</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp3" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Soro Fisiológico e Solubilidade</span>
+        <h3>🎯 Desafio 3/6</h3>
+        <p>Em situações de desidratação causadas por diarreia, vômito ou exercícios físicos intensos, a reposição rápida de líquidos e nutrientes pode ser feita por meio de soluções orais reidratantes ou de soro glicosado intravenoso, ambos amplamente utilizados em hospitais. Esses soros contêm <strong>glicose (C₆H₁₂O₆)</strong> dissolvida em água, pois o organismo precisa absorver o açúcar rapidamente para repor energia. A solubilidade da glicose em água é elevada por causa da grande quantidade de grupos hidroxila (—OH) presentes em sua estrutura molecular, capazes de formar diversas ligações de hidrogênio com as moléculas de água.</p>
+        <p>Considere as seguintes substâncias frequentemente presentes em produtos de consumo: <strong>I — Hexano (C₆H₁₄)</strong>, presente em solventes industriais; <strong>II — Óleo vegetal</strong>, usado na cozinha; <strong>III — Glicose (C₆H₁₂O₆)</strong>, presente em frutas e no sangue; <strong>IV — Gasolina</strong>, combustível composto majoritariamente por hidrocarbonetos.</p>
+        <p><em>Aplicando a regra "semelhante dissolve semelhante", qual dessas substâncias é a MAIS solúvel em água?</em></p>
+        <div class="options" id="opts3">
+          <div class="option" onclick="answerQ(this, false, 3)">A) Hexano (substância I)</div>
+          <div class="option" onclick="answerQ(this, false, 3)">B) Óleo vegetal (substância II)</div>
+          <div class="option" onclick="answerQ(this, true, 3)">C) Glicose (substância III)</div>
+          <div class="option" onclick="answerQ(this, false, 3)">D) Gasolina (substância IV)</div>
+          <div class="option" onclick="answerQ(this, false, 3)">E) Todas se dissolvem igualmente em água.</div>
+        </div>
+        <div class="feedback" id="fb3"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next3">
+        <button class="btn" onclick="goScene('zona4')">▶️ Avançar à Zona IV (Média)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ZONA 4: APLICAÇÕES ENEM ========== -->
+  <div class="scene" id="scene-zona4">
+    <h1>🌿 Zona IV — Aplicações ENEM</h1>
+    <div class="story-box">
+      <p><span class="narrator">📜 Pergaminho Místico:</span> "Você dominou os conceitos! Agora vamos testar o que o ENEM realmente cobra: análise de moléculas, propriedades e situações reais — biocombustíveis, fármacos, ambiente."</p>
+    </div>
+
+    <h2>📘 Propriedades Físicas e Química Orgânica</h2>
+    <div class="concept-box">
+      <h3>🌡️ Ponto de Ebulição</h3>
+      <p>Compostos orgânicos com <strong>ligações de hidrogênio</strong> (álcoois, ácidos, aminas) têm ponto de ebulição MAIS ALTO que hidrocarbonetos de mesma massa.</p>
+      <p>Exemplo: Etanol (C₂H₆O) ferve a 78°C. Propano (C₃H₈) ferve a −42°C. Massa molar parecida, mas comportamentos opostos!</p>
+    </div>
+
+    <h2>🧬 Isomeria — moléculas "gêmeas"</h2>
+    <div class="concept-box">
+      <p><strong>Isômeros:</strong> compostos com a mesma fórmula molecular, mas estruturas diferentes!</p>
+      <p>Ex: C₂H₆O pode ser:</p>
+      <ul>
+        <li>Etanol: CH₃—CH₂—OH (álcool, líquido a 25°C)</li>
+        <li>Éter dimetílico: CH₃—O—CH₃ (gás a 25°C)</li>
+      </ul>
+      <p>Mesma fórmula, propriedades MUITO diferentes!</p>
+    </div>
+
+    <div class="daily-life">
+      💊 Muitos remédios funcionam graças à isomeria! O <strong>ibuprofeno</strong>, por exemplo, tem dois isômeros — só UM é o que combate a dor!
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="goScene('desafio4')">⚔️ Desafio Médio</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 4 — MÉDIO (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio4">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🐺</div>
+        <div class="boss-hp">
+          <div class="boss-name">Lobo dos Biocombustíveis <span class="badge badge-medium">MÉDIO</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp4" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Biodiesel e Reações Orgânicas</span>
+        <h3>🎯 Desafio 4/6</h3>
+        <p>O biodiesel é um biocombustível obtido a partir de fontes renováveis, que surgiu como alternativa ao uso do diesel de petróleo em motores de combustão interna, com menor impacto ambiental e geração de empregos no campo. Ele é obtido por meio de uma reação química chamada <strong>transesterificação</strong>, em que triglicerídeos — presentes em óleos vegetais (soja, mamona, girassol) e em gorduras animais — reagem com álcoois de baixa massa molar, como o metanol ou o etanol, na presença de um catalisador básico, formando como produtos os ésteres metílicos ou etílicos (o biodiesel propriamente dito) e a glicerina como coproduto.</p>
+        <p>Sabendo que essa reação envolve a substituição da glicerina por uma cadeia alcoólica leve, formando uma função orgânica caracterizada pela ligação —COO— entre dois carbonos:</p>
+        <p><em>A função orgânica predominante nas moléculas que compõem o biodiesel é a função:</em></p>
+        <div class="options" id="opts4">
+          <div class="option" onclick="answerQ(this, false, 4)">A) Álcool, em razão da presença do grupo hidroxila (—OH).</div>
+          <div class="option" onclick="answerQ(this, false, 4)">B) Ácido carboxílico, em razão do grupo —COOH.</div>
+          <div class="option" onclick="answerQ(this, true, 4)">C) Éster, em razão do grupo funcional —COO—.</div>
+          <div class="option" onclick="answerQ(this, false, 4)">D) Éter, em razão da ligação —O— entre carbonos.</div>
+          <div class="option" onclick="answerQ(this, false, 4)">E) Amida, em razão da ligação —CONH₂.</div>
+        </div>
+        <div class="feedback" id="fb4"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next4">
+        <button class="btn" onclick="goScene('desafio5')">▶️ Próximo desafio (Médio)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 5 — MÉDIO (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio5">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🦅</div>
+        <div class="boss-hp">
+          <div class="boss-name">Águia da Polaridade <span class="badge badge-medium">MÉDIO</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp5" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Cadeia Carbônica e Solubilidade</span>
+        <h3>🎯 Desafio 5/6</h3>
+        <p>Os álcoois são compostos orgânicos amplamente utilizados na indústria farmacêutica, cosmética e de combustíveis. Sua solubilidade em água depende de um equilíbrio entre duas partes da molécula: o grupo hidroxila (—OH), que é <strong>polar</strong> e capaz de formar ligações de hidrogênio com a água, e a cadeia carbônica (—CH₂—CH₂—...), que é <strong>apolar</strong> e tende a repelir a água. Conforme a cadeia carbônica aumenta, o caráter apolar predomina sobre o polar, reduzindo drasticamente a solubilidade do composto em água.</p>
+        <p>Analise os seguintes compostos orgânicos, com indicação do número de carbonos em suas cadeias principais:</p>
+        <table>
+          <tr><th>Composto</th><th>Fórmula</th><th>Função</th></tr>
+          <tr><td>I — Metanol</td><td>CH₃OH</td><td>Álcool (1 C)</td></tr>
+          <tr><td>II — Ácido acético</td><td>CH₃COOH</td><td>Ácido carboxílico (2 C)</td></tr>
+          <tr><td>III — Etanol</td><td>C₂H₅OH</td><td>Álcool (2 C)</td></tr>
+          <tr><td>IV — Decano</td><td>C₁₀H₂₂</td><td>Hidrocarboneto (10 C)</td></tr>
+        </table>
+        <p><em>Considerando a regra "semelhante dissolve semelhante" e o comportamento dos compostos orgânicos diante da água, qual deles é o MENOS solúvel em água?</em></p>
+        <div class="options" id="opts5">
+          <div class="option" onclick="answerQ(this, false, 5)">A) Composto I (Metanol)</div>
+          <div class="option" onclick="answerQ(this, false, 5)">B) Composto II (Ácido acético)</div>
+          <div class="option" onclick="answerQ(this, false, 5)">C) Composto III (Etanol)</div>
+          <div class="option" onclick="answerQ(this, true, 5)">D) Composto IV (Decano)</div>
+          <div class="option" onclick="answerQ(this, false, 5)">E) Todos apresentam a mesma solubilidade em água.</div>
+        </div>
+        <div class="feedback" id="fb5"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next5">
+        <button class="btn" onclick="checkBossUnlock()">▶️ Aproximar-se do Boss Final</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CHECK BOSS ========== -->
+  <div class="scene" id="scene-checkBoss">
+    <h1>🚪 Laboratório Clandestino do Dr. Apolar</h1>
+    <div class="story-box" id="bossGateMsg"></div>
+    <div style="text-align:center;" id="bossBtnContainer"></div>
+  </div>
+
+  <!-- ========== BOSS FINAL — DIFÍCIL BÔNUS (Estilo ENEM completo) ========== -->
+  <div class="scene" id="scene-boss">
+    <div class="boss-arena" style="background:linear-gradient(135deg,#1a0033,#330066); border-color:var(--gold);">
+      <div class="boss-info">
+        <div class="boss-avatar" style="font-size:5em;">🧛</div>
+        <div class="boss-hp">
+          <div class="boss-name" style="color:var(--gold); font-size:1.6em;">BOSS FINAL: Dr. Apolar, o Mestre das Moléculas <span class="badge badge-bonus">DIFÍCIL BÔNUS</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp6" style="width:100%; background:linear-gradient(90deg,var(--gold),var(--organic));"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 QUESTÃO ESTILO ENEM · Acidentes Ambientais e Polaridade</span>
+        <h3>👑 DESAFIO FINAL — Vazamento de Petróleo no Litoral Brasileiro</h3>
+        <p>Em 2019, o litoral brasileiro foi atingido por um dos maiores desastres ambientais da história do país, com o aparecimento de manchas de óleo cru ao longo de praias de mais de 130 municípios, em 11 estados do Nordeste e do Sudeste. O óleo cru é uma mistura complexa formada majoritariamente por <strong>hidrocarbonetos</strong>, compostos orgânicos constituídos apenas por carbono e hidrogênio. Equipes de limpeza utilizaram, entre outras técnicas, a aplicação controlada de <strong>detergentes biodegradáveis</strong>, que possuem em sua estrutura uma extremidade polar (hidrofílica, com grupos como —COO⁻ ou —SO₃⁻) e uma extremidade apolar (hidrofóbica, com cadeia carbônica longa). Essa estrutura dupla permite que o detergente envolva as gotículas de óleo e as disperse na água, facilitando a remoção.</p>
+        <p>Analise as afirmações a seguir sobre o fenômeno descrito:</p>
+        <p><strong>I.</strong> O óleo cru e a água do mar não se misturam porque o óleo é apolar e a água é polar, seguindo a regra "semelhante dissolve semelhante".</p>
+        <p><strong>II.</strong> A extremidade apolar do detergente interage com as moléculas de óleo, enquanto a extremidade polar interage com a água, permitindo a dispersão.</p>
+        <p><strong>III.</strong> Se o óleo fosse formado por compostos com muitos grupos —OH (como os açúcares), ele se dissolveria espontaneamente na água do mar, dispensando o uso de detergentes.</p>
+        <p><em>É CORRETO o que se afirma em:</em></p>
+        <div class="options" id="opts6">
+          <div class="option" onclick="answerQ(this, false, 6)">A) Apenas I.</div>
+          <div class="option" onclick="answerQ(this, false, 6)">B) Apenas II.</div>
+          <div class="option" onclick="answerQ(this, false, 6)">C) Apenas I e III.</div>
+          <div class="option" onclick="answerQ(this, true, 6)">D) I, II e III.</div>
+          <div class="option" onclick="answerQ(this, false, 6)">E) Apenas II e III.</div>
+        </div>
+        <div class="feedback" id="fb6"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next6">
+        <button class="btn" onclick="goScene('victory')">🏆 RECEBER RECOMPENSA LENDÁRIA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VITÓRIA ========== -->
+  <div class="scene" id="scene-victory">
+    <div class="victory-screen">
+      <div class="trophy">🏆</div>
+      <h1>VITÓRIA NA SELVA DO CARBONO!</h1>
+      <p style="font-size:1.3em; margin:20px 0;">Você dominou a <strong>Química Orgânica e a Solubilidade</strong>!</p>
+      <p>Hidrocarbonetos ✅ Grupos Funcionais ✅ Polaridade ✅ Solubilidade ✅ Aplicações ENEM ✅</p>
+      <h2 style="margin-top:30px;">🎖️ Conquistas:</h2>
+      <p id="finalStats" style="font-size:1.1em; margin:15px 0;"></p>
+      <div style="margin-top:25px;">
+        <button class="btn" onclick="restart()">🔄 Jogar Novamente</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Salvar Diploma</button>
+      </div>
+      <p style="margin-top:30px; opacity:.7;">🧪 Pronto para o ENEM? Você está! 🧪</p>
+    </div>
+  </div>
+
+  <!-- ========== GAME OVER ========== -->
+  <div class="scene" id="scene-gameover">
+    <div class="victory-screen" style="background:linear-gradient(135deg,rgba(255,71,87,.2),rgba(0,0,0,.3)); border-color:var(--danger);">
+      <div class="trophy" style="filter:drop-shadow(0 0 20px var(--danger));">💀</div>
+      <h1 style="background:linear-gradient(90deg,var(--danger),#ff6b9d); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">GAME OVER</h1>
+      <p style="font-size:1.2em; margin:20px 0;">A Selva do Carbono te derrotou desta vez...</p>
+      <p>Mas todo cientista falha antes de descobrir. Tente de novo!</p>
+      <div style="margin-top:25px;">
+        <button class="btn btn-danger" onclick="restart()">🔁 Tentar Novamente</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let state = {
+    xp: 0,
+    lives: 3,
+    answered: { 1:null, 2:null, 3:null, 4:null, 5:null, 6:null }
+  };
+
+  function goScene(id){
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('scene-'+id);
+    if(target){
+      target.classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    updateMap(id);
+  }
+
+  function updateMap(id){
+    const nodeMap = {
+      'zona1':1, 'desafio1':1, 'revisao1':1,
+      'zona2':2, 'desafio2':2,
+      'zona3':3, 'desafio3':3, 'revisao3':3,
+      'zona4':4, 'desafio4':4, 'desafio5':4,
+      'checkBoss':5, 'boss':5, 'victory':5
+    };
+    const node = nodeMap[id];
+    if(!node) return;
+    const map = document.getElementById('progressMap');
+    map.querySelectorAll('.map-node').forEach((n,i) => {
+      const num = i+1;
+      n.classList.remove('current','completed','locked');
+      if(num < node) n.classList.add('completed');
+      else if(num === node) n.classList.add('current');
+      else n.classList.add('locked');
+    });
+  }
+
+  function addXP(amount){
+    state.xp += amount;
+    const max = 130;
+    const pct = Math.min(100, (state.xp/max)*100);
+    document.getElementById('xpFill').style.width = pct+'%';
+    document.getElementById('xpText').textContent = state.xp+'/'+max;
+  }
+
+  function loseLife(){
+    state.lives--;
+    const hearts = document.querySelectorAll('#lives .heart');
+    if(hearts[state.lives]) hearts[state.lives].classList.add('lost');
+    if(state.lives <= 0){
+      setTimeout(()=> goScene('gameover'), 1500);
+    }
+  }
+
+  function showAchievement(msg){
+    const el = document.getElementById('achievement');
+    el.textContent = '🏆 ' + msg;
+    el.classList.add('show');
+    setTimeout(()=> el.classList.remove('show'), 3000);
+  }
+
+  function answerQ(elem, isCorrect, qNum){
+    if(state.answered[qNum] !== null) return;
+    const opts = elem.parentElement.querySelectorAll('.option');
+    opts.forEach(o => o.style.pointerEvents='none');
+
+    const fb = document.getElementById('fb'+qNum);
+    const hp = document.getElementById('hp'+qNum);
+    const next = document.getElementById('next'+qNum);
+
+    if(isCorrect){
+      elem.classList.add('correct');
+      hp.style.width = '0%';
+      const xpGain = qNum <= 3 ? 10 : (qNum <= 5 ? 20 : 40);
+      addXP(xpGain);
+      fb.classList.add('show','correct');
+      fb.innerHTML = '✅ <strong>Correto!</strong><br>' + getExplanation(qNum) + '<br><br>+'+xpGain+' XP';
+      state.answered[qNum] = true;
+      if(qNum === 6) showAchievement('Dr. Apolar Derrotado!');
+    } else {
+      elem.classList.add('wrong');
+      opts.forEach(o => { if(o.getAttribute('onclick').includes('true')) o.classList.add('correct'); });
+      hp.style.width = '60%';
+      loseLife();
+      fb.classList.add('show','wrong');
+      fb.innerHTML = '❌ <strong>Resposta incorreta.</strong><br>' + getExplanation(qNum) + '<br><br>-1 ❤️';
+      state.answered[qNum] = false;
+    }
+    if(next) next.style.display = 'block';
+  }
+
+  function getExplanation(q){
+    const exps = {
+      1: '<strong>Resolução:</strong> O etileno (C₂H₄) apresenta uma <strong>dupla ligação</strong> entre os dois carbonos (H₂C=CH₂). Hidrocarbonetos com uma única ligação dupla pertencem à classe dos <strong>alcenos</strong> (sufixo "-eno"). Os alcanos têm só ligações simples, alcinos têm tripla, aromáticos têm anel benzênico, e álcoois contêm —OH. <strong>Alternativa B</strong>.',
+      2: '<strong>Resolução:</strong> A presença do grupo funcional <strong>—COOH</strong> (carboxila) na estrutura CH₃—COOH é a marca registrada dos <strong>ácidos carboxílicos</strong>. Esse grupo é responsável pelo caráter ácido e pelo sabor azedo do vinagre. <strong>Alternativa C</strong>.',
+      3: '<strong>Resolução:</strong> A glicose possui <strong>5 grupos hidroxila (—OH)</strong> em sua estrutura, todos altamente polares, que formam várias ligações de hidrogênio com as moléculas de água. Já hexano, óleo vegetal e gasolina são essencialmente hidrocarbonetos apolares — não interagem com a água. Pela regra "semelhante dissolve semelhante", a glicose (polar) dissolve em água (polar). <strong>Alternativa C</strong>.',
+      4: '<strong>Resolução:</strong> Na transesterificação que produz o biodiesel, os triglicerídeos (que são ésteres da glicerina com ácidos graxos) reagem com um álcool leve, produzindo novos ésteres (cadeia curta) — o próprio biodiesel — e liberando glicerina. A ligação característica <strong>—COO—</strong> entre dois grupos R (R—COO—R\') é a do grupo funcional <strong>éster</strong>. <strong>Alternativa C</strong>.',
+      5: '<strong>Resolução:</strong> Entre os compostos: I, II e III têm cadeia curta (1 ou 2 C) com grupo polar (—OH ou —COOH) → todos muito solúveis em água. Já o <strong>decano (C₁₀H₂₂)</strong> é um hidrocarboneto com cadeia longa de 10 carbonos e <strong>sem nenhum grupo polar</strong> → é totalmente apolar e praticamente insolúvel em água. <strong>Alternativa D</strong>.',
+      6: '<strong>Resolução das três afirmações:</strong><br><strong>I — CORRETA:</strong> óleo cru = hidrocarbonetos (apolar); água do mar = polar. A regra "semelhante dissolve semelhante" explica a separação.<br><strong>II — CORRETA:</strong> o detergente é uma molécula <em>anfifílica</em> — sua cauda apolar (hidrofóbica) envolve o óleo, e sua cabeça polar (hidrofílica) se volta para a água, formando micelas que dispersam o óleo.<br><strong>III — CORRETA:</strong> se o óleo fosse rico em grupos —OH (como açúcares), seria polar e altamente solúvel em água por ligações de hidrogênio. Logo, dispensaria o detergente.<br>Todas as afirmações estão corretas. <strong>Alternativa D</strong>.'
+    };
+    return exps[q] || '';
+  }
+
+  function checkBossUnlock(){
+    const allCorrect = [1,2,3,4,5].every(q => state.answered[q] === true);
+    const msg = document.getElementById('bossGateMsg');
+    const btnC = document.getElementById('bossBtnContainer');
+    if(allCorrect){
+      msg.innerHTML = '<p><span class="narrator">🌟 Voz Mística:</span> "Impressionante! Você acertou TODOS os 5 desafios. O laboratório do Dr. Apolar se abre diante de você! ✨"</p><p>Prepare-se para o duelo final — uma questão completa no estilo ENEM!</p>';
+      btnC.innerHTML = '<button class="btn" onclick="goScene(\'boss\')">⚔️ ENFRENTAR O BOSS FINAL</button>';
+    } else {
+      msg.innerHTML = '<p><span class="narrator">🌟 Voz Mística:</span> "Você lutou bravamente, mas o Boss exige perfeição. Ainda assim, sua jornada foi valiosa!"</p>';
+      btnC.innerHTML = '<button class="btn" onclick="goScene(\'victory\')">🏅 Encerrar Jornada</button><button class="btn btn-secondary" onclick="restart()">🔄 Tentar tudo de novo</button>';
+    }
+    goScene('checkBoss');
+  }
+
+  function restart(){
+    state = { xp:0, lives:3, answered:{1:null,2:null,3:null,4:null,5:null,6:null} };
+    document.getElementById('xpFill').style.width = '0%';
+    document.getElementById('xpText').textContent = '0/130';
+    document.querySelectorAll('.heart').forEach(h => h.classList.remove('lost'));
+    document.querySelectorAll('.feedback').forEach(f => { f.classList.remove('show','correct','wrong'); f.innerHTML=''; });
+    document.querySelectorAll('.option').forEach(o => { o.classList.remove('correct','wrong'); o.style.pointerEvents='auto'; });
+    document.querySelectorAll('.boss-hp-fill').forEach(h => h.style.width = '100%');
+    document.querySelectorAll('[id^="next"]').forEach(n => n.style.display = 'none');
+    goScene('intro');
+  }
+
+  const obs = new MutationObserver(()=>{
+    const vic = document.getElementById('scene-victory');
+    if(vic.classList.contains('active')){
+      const corrects = Object.values(state.answered).filter(v => v===true).length;
+      const total = Object.values(state.answered).filter(v => v!==null).length;
+      document.getElementById('finalStats').innerHTML =
+        '✨ XP Total: <strong>'+state.xp+'</strong><br>'+
+        '🎯 Acertos: <strong>'+corrects+'/'+total+'</strong><br>'+
+        '❤️ Vidas restantes: <strong>'+state.lives+'</strong>';
+    }
+  });
+  obs.observe(document.body, {attributes:true, subtree:true, attributeFilter:['class']});
+
+  addXP(0);
+</script>
+
+</body>
+</html>

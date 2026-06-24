@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lição 20 — Cálculos Químicos | ENEM Quest</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  :root{
+    --bg1:#0f0c29; --bg2:#302b63; --bg3:#24243e;
+    --accent:#00ffd5; --accent2:#ff6b9d; --gold:#ffd700;
+    --danger:#ff4757; --success:#2ed573; --warning:#ffa502;
+  }
+  body{
+    min-height:100vh; background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+    color:#fff; overflow-x:hidden; padding:20px;
+  }
+  .container{ max-width:1100px; margin:0 auto; }
+
+  .hud{
+    position:sticky; top:10px; z-index:100;
+    background:rgba(0,0,0,.7); backdrop-filter:blur(10px);
+    border:2px solid var(--accent); border-radius:15px;
+    padding:12px 20px; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;
+    box-shadow:0 0 20px rgba(0,255,213,.3);
+  }
+  .hud-item{ display:flex; align-items:center; gap:8px; font-weight:bold;}
+  .hud-item .icon{ font-size:1.5em; }
+  .xp-bar{
+    width:200px; height:18px; background:#222; border-radius:10px;
+    border:1px solid var(--accent); overflow:hidden; position:relative;
+  }
+  .xp-fill{
+    height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));
+    width:0%; transition:width .6s ease; position:relative;
+  }
+  .xp-fill::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+    animation:shine 2s infinite;
+  }
+  @keyframes shine{ 0%{transform:translateX(-100%);} 100%{transform:translateX(100%);} }
+
+  .scene{
+    display:none; animation:fadeIn .6s ease;
+    background:rgba(255,255,255,.05); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15); border-radius:20px;
+    padding:35px; margin-bottom:20px;
+    box-shadow:0 10px 40px rgba(0,0,0,.3);
+  }
+  .scene.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+  h1{
+    font-size:2.4em; background:linear-gradient(90deg,var(--accent),var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text; margin-bottom:15px; text-shadow:0 0 30px rgba(0,255,213,.3);
+  }
+  h2{ color:var(--accent); margin:20px 0 12px; font-size:1.6em;}
+  h3{ color:var(--gold); margin:15px 0 10px;}
+  p{ line-height:1.8; margin:10px 0; font-size:1.05em;}
+
+  .story-box{
+    background:linear-gradient(135deg,rgba(255,107,157,.15),rgba(0,255,213,.1));
+    border-left:5px solid var(--accent2); padding:20px;
+    border-radius:10px; margin:15px 0; font-style:italic;
+  }
+  .narrator{ color:var(--accent2); font-weight:bold; font-style:normal;}
+
+  .concept-box{
+    background:rgba(0,0,0,.4); border:1px solid var(--accent);
+    border-radius:12px; padding:20px; margin:15px 0;
+  }
+  .formula{
+    background:linear-gradient(135deg,#1a1a2e,#16213e);
+    border:2px dashed var(--gold); border-radius:10px;
+    padding:18px; margin:15px 0; text-align:center;
+    font-size:1.25em; font-family:'Courier New', monospace;
+    color:var(--gold); box-shadow:0 0 15px rgba(255,215,0,.2);
+  }
+  .example-box{
+    background:rgba(46,213,115,.1); border:1px solid var(--success);
+    border-radius:12px; padding:20px; margin:15px 0;
+  }
+  .daily-life{
+    background:rgba(255,165,2,.1); border:1px solid var(--warning);
+    border-radius:12px; padding:20px; margin:15px 0;
+  }
+  .daily-life::before{ content:'🌍 No dia a dia: '; font-weight:bold; color:var(--warning);}
+
+  .btn{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#000; border:none; padding:14px 28px; border-radius:30px;
+    font-size:1.05em; font-weight:bold; cursor:pointer;
+    margin:8px; transition:all .3s; box-shadow:0 5px 15px rgba(0,255,213,.4);
+  }
+  .btn:hover{ transform:translateY(-3px); box-shadow:0 8px 25px rgba(0,255,213,.6);}
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none;}
+  .btn-secondary{ background:linear-gradient(135deg,#74b9ff,#a29bfe); }
+  .btn-danger{ background:linear-gradient(135deg,#ff4757,#ff6b9d); color:#fff;}
+
+  .choices{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:25px 0;}
+
+  .path-card{
+    background:linear-gradient(135deg,rgba(116,185,255,.15),rgba(162,155,254,.15));
+    border:2px solid #74b9ff; border-radius:15px; padding:20px;
+    margin:10px; flex:1; min-width:280px; cursor:pointer;
+    transition:all .3s;
+  }
+  .path-card:hover{ transform:scale(1.03); border-color:var(--accent); box-shadow:0 0 25px rgba(0,255,213,.4);}
+  .path-card h3{ margin-top:0;}
+
+  .boss-arena{
+    background:linear-gradient(135deg,#8B0000,#4a0e0e);
+    border:3px solid var(--danger); border-radius:20px;
+    padding:25px; margin:20px 0; position:relative; overflow:hidden;
+  }
+  .boss-arena::before{
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 0%, rgba(255,71,87,.3), transparent 70%);
+    pointer-events:none;
+  }
+  .boss-info{ display:flex; align-items:center; gap:20px; margin-bottom:20px; position:relative;}
+  .boss-avatar{
+    font-size:4em; animation:bossFloat 3s ease-in-out infinite;
+    filter:drop-shadow(0 0 15px var(--danger));
+  }
+  @keyframes bossFloat{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+  .boss-hp{ flex:1;}
+  .boss-hp-bar{
+    width:100%; height:25px; background:#222; border:2px solid var(--danger);
+    border-radius:12px; overflow:hidden; position:relative;
+  }
+  .boss-hp-fill{
+    height:100%; background:linear-gradient(90deg,var(--danger),#ff6b9d);
+    width:100%; transition:width .8s ease;
+  }
+  .boss-name{ font-size:1.4em; color:var(--gold); margin-bottom:5px;}
+
+  .quiz-question{
+    background:rgba(0,0,0,.5); border-radius:12px; padding:25px;
+    margin:15px 0; position:relative;
+  }
+  .quiz-question h3{ margin-bottom:15px;}
+  .quiz-question p{ text-align:justify; line-height:1.7;}
+  .options{ display:flex; flex-direction:column; gap:10px; margin-top:15px;}
+  .option{
+    background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2);
+    padding:14px 18px; border-radius:10px; cursor:pointer;
+    transition:all .25s; font-size:1em;
+  }
+  .option:hover{ background:rgba(0,255,213,.15); border-color:var(--accent); transform:translateX(5px);}
+  .option.correct{ background:rgba(46,213,115,.3); border-color:var(--success); animation:correctPulse .6s;}
+  .option.wrong{ background:rgba(255,71,87,.3); border-color:var(--danger); animation:wrongShake .5s;}
+  @keyframes correctPulse{ 0%{transform:scale(1);} 50%{transform:scale(1.05);} 100%{transform:scale(1);} }
+  @keyframes wrongShake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
+
+  .feedback{
+    margin-top:15px; padding:15px; border-radius:10px;
+    display:none; animation:fadeIn .4s;
+  }
+  .feedback.show{ display:block;}
+  .feedback.correct{ background:rgba(46,213,115,.2); border-left:4px solid var(--success);}
+  .feedback.wrong{ background:rgba(255,71,87,.2); border-left:4px solid var(--danger);}
+
+  .badge{
+    display:inline-block; padding:4px 12px; border-radius:15px;
+    font-size:.85em; font-weight:bold; margin-left:10px;
+  }
+  .badge-easy{ background:#2ed573; color:#000;}
+  .badge-medium{ background:#ffa502; color:#000;}
+  .badge-hard{ background:#ff4757; color:#fff;}
+  .badge-bonus{ background:linear-gradient(90deg,var(--gold),#ff6b9d); color:#000; animation:goldGlow 2s infinite;}
+  @keyframes goldGlow{ 0%,100%{box-shadow:0 0 5px var(--gold);} 50%{box-shadow:0 0 20px var(--gold);} }
+
+  .enem-tag{
+    display:inline-block; background:rgba(0,150,255,.2); color:#74b9ff;
+    border:1px solid #74b9ff; padding:3px 10px; border-radius:12px;
+    font-size:.8em; margin-bottom:10px; font-weight:bold;
+  }
+
+  .victory-screen{
+    text-align:center; padding:40px;
+    background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(46,213,115,.15));
+    border:3px solid var(--gold); border-radius:20px;
+  }
+  .trophy{ font-size:6em; animation:trophyBounce 1.5s ease infinite; filter:drop-shadow(0 0 20px var(--gold));}
+  @keyframes trophyBounce{ 0%,100%{transform:translateY(0) rotate(0);} 50%{transform:translateY(-15px) rotate(10deg);} }
+
+  .lives{ display:inline-flex; gap:5px;}
+  .heart{ font-size:1.4em; transition:all .3s;}
+  .heart.lost{ filter:grayscale(1); opacity:.3; transform:scale(.7);}
+
+  .progress-map{
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(0,0,0,.3); padding:15px; border-radius:15px;
+    margin:15px 0; flex-wrap:wrap; gap:10px;
+  }
+  .map-node{
+    width:45px; height:45px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#333; border:2px solid #555; font-weight:bold;
+    transition:all .4s;
+  }
+  .map-node.completed{ background:var(--success); border-color:var(--success); box-shadow:0 0 15px var(--success);}
+  .map-node.current{ background:var(--accent); border-color:var(--accent); animation:pulse 1.5s infinite; color:#000;}
+  .map-node.locked{ opacity:.4;}
+  @keyframes pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+
+  ul, ol{ margin:10px 0 10px 25px; line-height:1.8;}
+  li{ margin:5px 0;}
+
+  .achievement-popup{
+    position:fixed; top:80px; right:20px;
+    background:linear-gradient(135deg,var(--gold),#ff9800);
+    color:#000; padding:15px 25px; border-radius:12px;
+    font-weight:bold; box-shadow:0 5px 20px rgba(255,215,0,.5);
+    transform:translateX(400px); transition:transform .5s;
+    z-index:1000;
+  }
+  .achievement-popup.show{ transform:translateX(0);}
+
+  table{ width:100%; border-collapse:collapse; margin:15px 0;}
+  th, td{ padding:10px; border:1px solid rgba(255,255,255,.2); text-align:center;}
+  th{ background:rgba(0,0,0,.4); color:var(--accent);}
+
+  @media (max-width:600px){
+    h1{ font-size:1.7em;}
+    .scene{ padding:20px;}
+    .hud{ font-size:.85em;}
+    .xp-bar{ width:120px;}
+    .quiz-question{ padding:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-item">
+      <span class="icon">⚗️</span>
+      <span>Quest: <strong>Cálculos Químicos</strong></span>
+    </div>
+    <div class="hud-item">
+      <span class="icon">⭐</span>
+      <span>XP:</span>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <span id="xpText">0/130</span>
+    </div>
+    <div class="hud-item">
+      <span class="icon">❤️</span>
+      <div class="lives" id="lives">
+        <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="achievement-popup" id="achievement"></div>
+
+  <!-- ========== CENA 0: INTRO ========== -->
+  <div class="scene active" id="scene-intro">
+    <h1>⚗️ Lição 20 — Cálculos Químicos</h1>
+    <div class="story-box">
+      <p><span class="narrator">📜 Narrador:</span> No ano de 2026, o ENEM se aproxima... Você acaba de ser convocado(a) para a <strong>Academia Alquímica de Avogadro</strong> — uma escola lendária onde aprendizes dominam a arte dos cálculos químicos para enfrentar o temido <strong>"Boss Estequiometrius"</strong>, o último guardião do conhecimento.</p>
+      <p>Mas para chegar lá, você precisará superar provas <em>contextualizadas no estilo ENEM</em>, escolher seus caminhos com sabedoria e dominar os segredos do <em>mol</em>, da <em>massa molar</em> e da <em>constante de Avogadro</em>.</p>
+      <p>🎯 <strong>Sua missão:</strong> Atravessar 4 salões da academia, vencer mini-bosses e, no final, derrotar o Boss Final em uma questão completa nos moldes do INEP.</p>
+    </div>
+
+    <h2>📍 Mapa da Jornada</h2>
+    <div class="progress-map" id="progressMap">
+      <div class="map-node current" data-node="1">1</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="2">2</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="3">3</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="4">4</div>
+      <div style="flex:1; height:2px; background:#555;"></div>
+      <div class="map-node locked" data-node="5">👑</div>
+    </div>
+
+    <div class="concept-box">
+      <h3>🎮 Como jogar</h3>
+      <ul>
+        <li><strong>Storytelling ramificado:</strong> em alguns pontos, você escolherá o caminho do herói.</li>
+        <li><strong>Desafios fáceis (3):</strong> aquecem o cérebro — cada acerto: +10 XP.</li>
+        <li><strong>Desafios médios (2):</strong> testes mais rigorosos — cada acerto: +20 XP.</li>
+        <li><strong>Boss Final (1):</strong> desafio difícil bônus estilo ENEM — desbloqueado SOMENTE se você acertar todos os anteriores. Recompensa: +40 XP + Troféu Lendário 🏆.</li>
+        <li><strong>Vidas:</strong> você começa com 3 ❤️. Cada erro tira uma vida.</li>
+        <li>📚 <strong>Padrão ENEM/INEP:</strong> as questões seguem o formato oficial — contexto real → dados → pergunta direta → 5 alternativas.</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn" onclick="goScene('salao1')">⚔️ Iniciar Jornada</button>
+    </div>
+  </div>
+
+  <!-- ========== CENA 1: SALÃO DA MASSA ATÔMICA ========== -->
+  <div class="scene" id="scene-salao1">
+    <h1>🏛️ Salão I — A Massa dos Átomos</h1>
+    <div class="story-box">
+      <p><span class="narrator">🧙 Mestre Dalton (aparece em holograma):</span> "Jovem aprendiz... antes de pesar moléculas inteiras, você precisa entender quanto pesa <strong>um único átomo</strong>. Mas há um problema — átomos são tão pequenos que pesá-los em gramas seria como medir o universo em milímetros!"</p>
+    </div>
+
+    <h2>📘 Conceito: Massa Atômica</h2>
+    <div class="concept-box">
+      <p>A <strong>massa atômica (A)</strong> é a massa de um átomo medida em uma unidade especial chamada <strong>unidade de massa atômica (u)</strong>.</p>
+      <p>1 u = 1/12 da massa de um átomo de Carbono-12</p>
+      <p>1 u ≈ 1,66 × 10⁻²⁴ g</p>
+      <p>Como na natureza existem <strong>isótopos</strong> (átomos do mesmo elemento com massas diferentes), a massa atômica que aparece na tabela periódica é uma <strong>média ponderada</strong>.</p>
+    </div>
+
+    <div class="formula">
+      A = (A₁·%₁ + A₂·%₂ + ... + Aₙ·%ₙ) / 100
+    </div>
+
+    <h3>🧮 Exemplo de Cálculo</h3>
+    <div class="example-box">
+      <p><strong>Problema:</strong> O Cloro tem 2 isótopos: ³⁵Cl (75%) e ³⁷Cl (25%). Qual a massa atômica média?</p>
+      <p><strong>Resolução:</strong></p>
+      <p>A = (35 × 75 + 37 × 25) / 100</p>
+      <p>A = (2625 + 925) / 100 = 3550/100</p>
+      <p><strong>A = 35,5 u</strong> ✅ (valor que aparece na tabela periódica!)</p>
+    </div>
+
+    <div class="daily-life">
+      Pense em uma sala de aula com 75 alunos pesando 35 kg e 25 alunos pesando 37 kg. O peso "médio" da sala seria 35,5 kg — exatamente como funciona com isótopos!
+    </div>
+
+    <h2>🔱 Escolha seu caminho:</h2>
+    <div class="choices">
+      <div class="path-card" onclick="goScene('desafio1')">
+        <h3>⚔️ Caminho do Guerreiro</h3>
+        <p>Vá direto ao desafio! Sem revisar, mostre que aprendeu rápido.</p>
+      </div>
+      <div class="path-card" onclick="goScene('revisao1')">
+        <h3>📚 Caminho do Sábio</h3>
+        <p>Revise mais um exemplo antes de enfrentar o desafio.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENA: REVISÃO 1 -->
+  <div class="scene" id="scene-revisao1">
+    <h1>📚 Recompensa do Sábio</h1>
+    <div class="example-box">
+      <p><strong>Exemplo extra:</strong> O Boro tem isótopos ¹⁰B (20%) e ¹¹B (80%).</p>
+      <p>A = (10×20 + 11×80)/100 = (200 + 880)/100 = <strong>10,8 u</strong></p>
+    </div>
+    <div style="background:rgba(255,215,0,.1); padding:15px; border-radius:10px; border-left:4px solid var(--gold);">
+      🏅 <strong>Você ganhou +5 XP por estudar!</strong>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="addXP(5); goScene('desafio1')">⚔️ Encarar o desafio</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 1 — FÁCIL (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio1">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">👻</div>
+        <div class="boss-hp">
+          <div class="boss-name">Espectro Atômico <span class="badge badge-easy">FÁCIL</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp1" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Massa Atômica Média</span>
+        <h3>🎯 Desafio 1/6</h3>
+        <p>O cobre é um dos metais mais utilizados na indústria elétrica e na fabricação de fios condutores, devido à sua excelente condutividade. Esse elemento, encontrado na natureza, é constituído por dois isótopos estáveis: o <strong>⁶³Cu</strong>, com massa atômica de 63 u e abundância natural de aproximadamente <strong>70%</strong>, e o <strong>⁶⁵Cu</strong>, com massa atômica de 65 u e abundância de cerca de <strong>30%</strong>. O valor de massa atômica do cobre que aparece na Tabela Periódica corresponde à média ponderada das massas dos seus isótopos naturais.</p>
+        <p><em>Com base nessas informações, o valor da massa atômica média do cobre, em unidades de massa atômica (u), é aproximadamente:</em></p>
+        <div class="options" id="opts1">
+          <div class="option" onclick="answerQ(this, false, 1)">A) 63,0 u</div>
+          <div class="option" onclick="answerQ(this, true, 1)">B) 63,6 u</div>
+          <div class="option" onclick="answerQ(this, false, 1)">C) 64,0 u</div>
+          <div class="option" onclick="answerQ(this, false, 1)">D) 64,4 u</div>
+          <div class="option" onclick="answerQ(this, false, 1)">E) 65,0 u</div>
+        </div>
+        <div class="feedback" id="fb1"></div>
+      </div>
+
+      <div style="text-align:center; display:none;" id="next1">
+        <button class="btn" onclick="goScene('salao2')">▶️ Avançar ao Salão II</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CENA 2: SALÃO DO MOL ========== -->
+  <div class="scene" id="scene-salao2">
+    <h1>🏛️ Salão II — O Mistério do MOL</h1>
+    <div class="story-box">
+      <p><span class="narrator">👩‍🔬 Mestra Avogadro:</span> "Parabéns por chegar! Agora você verá a invenção mais genial da química: o <strong>MOL</strong>. Sem ele, contar átomos seria pior que contar grãos de areia do Saara!"</p>
+    </div>
+
+    <h2>📘 Conceito: O MOL e a Constante de Avogadro</h2>
+    <div class="concept-box">
+      <p>O <strong>mol</strong> é uma unidade que serve para contar partículas (átomos, moléculas, íons). Assim como 1 dúzia = 12 unidades, 1 mol = um número FIXO e imenso!</p>
+      <div class="formula">
+        1 mol = 6,02 × 10²³ partículas<br>
+        (Constante de Avogadro = Nₐ)
+      </div>
+      <p>Esse número é tão grande que, se distribuíssemos 1 mol de grãos de arroz pela Terra, cobriríamos o planeta inteiro com vários metros de arroz!</p>
+    </div>
+
+    <h3>🧮 Exemplo de Cálculo</h3>
+    <div class="example-box">
+      <p><strong>Quantos átomos há em 3 mols de Ferro?</strong></p>
+      <p>n° de átomos = 3 × 6,02 × 10²³</p>
+      <p><strong>= 1,806 × 10²⁴ átomos</strong> ✨</p>
+    </div>
+
+    <div class="daily-life">
+      Em um copo d'água (≈ 18 g), temos cerca de <strong>6 × 10²³ moléculas de H₂O</strong>! Se cada molécula virasse um grão de areia, daria pra encher milhares de praias!
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="goScene('desafio2')">⚔️ Desafio do Salão II</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 2 — FÁCIL (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio2">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🦇</div>
+        <div class="boss-hp">
+          <div class="boss-name">Morcego de Avogadro <span class="badge badge-easy">FÁCIL</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp2" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Constante de Avogadro</span>
+        <h3>🎯 Desafio 2/6</h3>
+        <p>O gás oxigênio (O₂) é fundamental para a respiração celular dos seres vivos e para os processos de combustão. Em hospitais, cilindros pressurizados armazenam grandes quantidades desse gás para uso em terapias respiratórias, especialmente em pacientes com insuficiência pulmonar. Para realizar a dosagem correta da quantidade de gás administrada, profissionais da saúde precisam compreender como relacionar mols, moléculas e massa de oxigênio.</p>
+        <p>Considere uma situação em que um técnico de enfermagem precisa entender a quantidade real de partículas presentes em uma pequena amostra do gás. Sabendo que a constante de Avogadro vale <strong>N<sub>A</sub> = 6,02 × 10²³ mol⁻¹</strong>:</p>
+        <p><em>O número de moléculas presentes em 0,5 mol de gás oxigênio (O₂) é:</em></p>
+        <div class="options" id="opts2">
+          <div class="option" onclick="answerQ(this, false, 2)">A) 6,02 × 10²³ moléculas</div>
+          <div class="option" onclick="answerQ(this, true, 2)">B) 3,01 × 10²³ moléculas</div>
+          <div class="option" onclick="answerQ(this, false, 2)">C) 1,20 × 10²⁴ moléculas</div>
+          <div class="option" onclick="answerQ(this, false, 2)">D) 5,00 × 10²³ moléculas</div>
+          <div class="option" onclick="answerQ(this, false, 2)">E) 1,50 × 10²² moléculas</div>
+        </div>
+        <div class="feedback" id="fb2"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next2">
+        <button class="btn" onclick="goScene('salao3')">▶️ Avançar ao Salão III</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CENA 3: SALÃO DA MASSA MOLAR ========== -->
+  <div class="scene" id="scene-salao3">
+    <h1>🏛️ Salão III — Massa Molar</h1>
+    <div class="story-box">
+      <p><span class="narrator">⚖️ Mestre Mendeleev:</span> "Você dominou os átomos isolados e o mol. Mas como pesar 1 mol inteiro de uma substância? Eis a <strong>massa molar (M)</strong>!"</p>
+    </div>
+
+    <h2>📘 Conceito: Massa Molar</h2>
+    <div class="concept-box">
+      <p>A <strong>massa molar (M)</strong> é a massa de 1 mol de uma substância, medida em <strong>g/mol</strong>.</p>
+      <p>📌 Numericamente, a massa molar (em g/mol) é IGUAL à massa atômica/molecular (em u).</p>
+      <ul>
+        <li>1 mol de H → 1 g/mol</li>
+        <li>1 mol de C → 12 g/mol</li>
+        <li>1 mol de O → 16 g/mol</li>
+        <li>1 mol de H₂O → 2(1) + 16 = <strong>18 g/mol</strong></li>
+      </ul>
+    </div>
+
+    <div class="formula">
+      n (mol) = m (g) / M (g/mol)
+    </div>
+
+    <h3>🧮 Exemplo de Cálculo</h3>
+    <div class="example-box">
+      <p><strong>Quantos mols há em 90 g de água?</strong></p>
+      <p>M(H₂O) = 18 g/mol</p>
+      <p>n = 90 / 18 = <strong>5 mols</strong></p>
+      <p>E quantas moléculas? 5 × 6,02 × 10²³ = <strong>3,01 × 10²⁴ moléculas</strong> 💧</p>
+    </div>
+
+    <div class="daily-life">
+      Uma garrafinha de água mineral (500 mL ≈ 500 g) contém aproximadamente <strong>27,8 mols</strong> de H₂O — ou seja, mais de 16 sextilhões de moléculas!
+    </div>
+
+    <h2>🔱 Escolha seu caminho:</h2>
+    <div class="choices">
+      <div class="path-card" onclick="goScene('desafio3')">
+        <h3>⚔️ Modo Direto</h3>
+        <p>Encare o desafio agora!</p>
+      </div>
+      <div class="path-card" onclick="goScene('revisao3')">
+        <h3>🧪 Modo Laboratório</h3>
+        <p>Veja um exemplo prático de laboratório real.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revisão 3 -->
+  <div class="scene" id="scene-revisao3">
+    <h1>🧪 No Laboratório</h1>
+    <div class="example-box">
+      <p>Um farmacêutico precisa preparar 200 g de glicose (C₆H₁₂O₆).</p>
+      <p>M = 6(12) + 12(1) + 6(16) = 72 + 12 + 96 = <strong>180 g/mol</strong></p>
+      <p>n = 200/180 ≈ <strong>1,11 mol</strong></p>
+      <p>É exatamente o que o farmacêutico precisa calcular para fazer soro!</p>
+    </div>
+    <div style="background:rgba(255,215,0,.1); padding:15px; border-radius:10px; border-left:4px solid var(--gold);">
+      🏅 <strong>+5 XP por curiosidade científica!</strong>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="addXP(5); goScene('desafio3')">⚔️ Vamos ao desafio</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 3 — FÁCIL (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio3">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🧟</div>
+        <div class="boss-hp">
+          <div class="boss-name">Zumbi do Mol <span class="badge badge-easy">FÁCIL</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp3" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Massa Molar e Efeito Estufa</span>
+        <h3>🎯 Desafio 3/6</h3>
+        <p>O dióxido de carbono (CO₂) é um dos principais gases responsáveis pelo efeito estufa, sendo produzido em larga escala pela queima de combustíveis fósseis, pela respiração dos seres vivos e por processos industriais. Monitorar a quantidade desse gás emitida na atmosfera é uma das principais preocupações dos cientistas que estudam as mudanças climáticas. Em uma análise laboratorial, um pesquisador coletou uma amostra de <strong>88 g de CO₂</strong> proveniente da queima de combustível em um experimento de medição de emissões veiculares.</p>
+        <p><em>(Dados de massas molares: C = 12 g/mol; O = 16 g/mol)</em></p>
+        <p><em>O número de mols de CO₂ contidos nessa amostra é igual a:</em></p>
+        <div class="options" id="opts3">
+          <div class="option" onclick="answerQ(this, false, 3)">A) 1 mol</div>
+          <div class="option" onclick="answerQ(this, true, 3)">B) 2 mols</div>
+          <div class="option" onclick="answerQ(this, false, 3)">C) 4 mols</div>
+          <div class="option" onclick="answerQ(this, false, 3)">D) 22 mols</div>
+          <div class="option" onclick="answerQ(this, false, 3)">E) 88 mols</div>
+        </div>
+        <div class="feedback" id="fb3"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next3">
+        <button class="btn" onclick="goScene('salao4')">▶️ Avançar ao Salão IV (Médio)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CENA 4: SALÃO DA ESTEQUIOMETRIA ========== -->
+  <div class="scene" id="scene-salao4">
+    <h1>🏛️ Salão IV — A Arte da Estequiometria</h1>
+    <div class="story-box">
+      <p><span class="narrator">⚗️ Mestre Lavoisier:</span> "Bem-vindo ao salão mais difícil! Aqui você aprenderá a prever quanto produto sai de uma reação, ou quanto reagente precisa. É a <strong>estequiometria</strong> — o GPS das reações químicas!"</p>
+      <p>"Lembre-se da minha lei sagrada: <em>'Na natureza, nada se cria, nada se perde, tudo se transforma'</em>."</p>
+    </div>
+
+    <h2>📘 Conceito: Cálculo Estequiométrico</h2>
+    <div class="concept-box">
+      <p>Os coeficientes de uma equação química balanceada nos dão a <strong>proporção em mols</strong> entre reagentes e produtos.</p>
+      <h3>🎯 Passo a passo (estilo ENEM):</h3>
+      <ol>
+        <li>Escreva a equação química <strong>balanceada</strong>.</li>
+        <li>Identifique a proporção em mols entre as substâncias envolvidas.</li>
+        <li>Converta o que foi dado (massa, volume, moléculas) para mol.</li>
+        <li>Use a regra de 3 com a proporção da equação.</li>
+        <li>Aplique <strong>rendimento</strong> e <strong>pureza</strong> se a questão exigir.</li>
+        <li>Converta o resultado de volta para a unidade pedida.</li>
+      </ol>
+    </div>
+
+    <h3>🧮 Exemplo de Cálculo</h3>
+    <div class="example-box">
+      <p><strong>Quanto de água é produzido na queima de 4 g de hidrogênio?</strong></p>
+      <p>Equação: 2 H₂ + O₂ → 2 H₂O</p>
+      <p>Proporção: 2 mols de H₂ → 2 mols de H₂O</p>
+      <p>Em massa: 2(2) g de H₂ → 2(18) g de H₂O</p>
+      <p>Ou seja: 4 g H₂ → 36 g H₂O</p>
+      <p><strong>Resposta: 36 g de H₂O</strong> 💧💧</p>
+    </div>
+
+    <div class="daily-life">
+      Quando um carro queima 1 L de gasolina (≈ 740 g), produz aproximadamente <strong>2,3 kg de CO₂</strong>! Por isso o aquecimento global é tão sério — a estequiometria revela o impacto invisível!
+    </div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" onclick="goScene('desafio4')">⚔️ Desafio Médio</button>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 4 — MÉDIO (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio4">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">🐉</div>
+        <div class="boss-hp">
+          <div class="boss-name">Dragão da Estequiometria <span class="badge badge-medium">MÉDIO</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp4" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Processo Haber-Bosch</span>
+        <h3>🎯 Desafio 4/6</h3>
+        <p>A amônia (NH₃) é uma das substâncias químicas mais produzidas no mundo e desempenha papel essencial na agricultura, pois serve como matéria-prima para a fabricação de fertilizantes nitrogenados, responsáveis pela alta produtividade das lavouras modernas. Sua produção industrial ocorre por meio do <strong>processo Haber-Bosch</strong>, desenvolvido no início do século XX, que combina o gás nitrogênio do ar atmosférico com o gás hidrogênio sob altas pressões e temperaturas, na presença de catalisadores metálicos, segundo a equação química balanceada:</p>
+        <div class="formula" style="font-size:1.05em;">N₂(g) + 3 H₂(g) → 2 NH₃(g)</div>
+        <p>Uma indústria de fertilizantes utilizou <strong>28 g de gás nitrogênio (N₂)</strong> em um reator químico, com hidrogênio em excesso e considerando rendimento de 100% na reação.</p>
+        <p><em>(Dados de massas molares: N = 14 g/mol; H = 1 g/mol)</em></p>
+        <p><em>A massa de amônia (NH₃) obtida, em gramas, ao final do processo é de:</em></p>
+        <div class="options" id="opts4">
+          <div class="option" onclick="answerQ(this, false, 4)">A) 17 g</div>
+          <div class="option" onclick="answerQ(this, true, 4)">B) 34 g</div>
+          <div class="option" onclick="answerQ(this, false, 4)">C) 28 g</div>
+          <div class="option" onclick="answerQ(this, false, 4)">D) 56 g</div>
+          <div class="option" onclick="answerQ(this, false, 4)">E) 68 g</div>
+        </div>
+        <div class="feedback" id="fb4"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next4">
+        <button class="btn" onclick="goScene('desafio5')">▶️ Próximo desafio (Médio)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DESAFIO 5 — MÉDIO (Estilo ENEM) ========== -->
+  <div class="scene" id="scene-desafio5">
+    <div class="boss-arena">
+      <div class="boss-info">
+        <div class="boss-avatar">👹</div>
+        <div class="boss-hp">
+          <div class="boss-name">Demônio Antiácido <span class="badge badge-medium">MÉDIO</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp5" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 ESTILO ENEM · Medicamento Antiácido</span>
+        <h3>🎯 Desafio 5/6</h3>
+        <p>O bicarbonato de sódio (NaHCO₃) é amplamente utilizado em medicamentos antiácidos vendidos sem prescrição médica, indicados para o alívio da azia e da má digestão. Quando ingerido, ele reage com o ácido clorídrico (HCl) presente no suco gástrico, neutralizando o excesso de acidez e liberando gás carbônico — responsável pelo "arroto" característico que ocorre logo após o uso do medicamento. Essa mesma reação é a base de experiências clássicas em feiras de ciências, como o "vulcão caseiro" feito com vinagre. A equação química balanceada do processo de neutralização estomacal é:</p>
+        <div class="formula" style="font-size:1.05em;">NaHCO₃(s) + HCl(aq) → NaCl(aq) + H₂O(l) + CO₂(g)</div>
+        <p>Suponha que um paciente tenha ingerido um comprimido contendo <strong>84 g de bicarbonato de sódio</strong> (quantidade hipotética para fins de cálculo) que reagiu completamente com o HCl em excesso presente em seu estômago. Considere que o gás carbônico liberado foi medido em <strong>condições normais de temperatura e pressão (CNTP)</strong>, em que o volume molar de qualquer gás é igual a 22,4 L/mol.</p>
+        <p><em>(Dado: massa molar do NaHCO₃ = 84 g/mol)</em></p>
+        <p><em>O volume de gás carbônico (CO₂) liberado durante essa reação foi de:</em></p>
+        <div class="options" id="opts5">
+          <div class="option" onclick="answerQ(this, false, 5)">A) 11,2 L</div>
+          <div class="option" onclick="answerQ(this, true, 5)">B) 22,4 L</div>
+          <div class="option" onclick="answerQ(this, false, 5)">C) 33,6 L</div>
+          <div class="option" onclick="answerQ(this, false, 5)">D) 44,8 L</div>
+          <div class="option" onclick="answerQ(this, false, 5)">E) 84,0 L</div>
+        </div>
+        <div class="feedback" id="fb5"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next5">
+        <button class="btn" id="bossBtn" onclick="checkBossUnlock()">▶️ Aproximar-se do Boss Final</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CHECK DESAFIO BÔNUS ========== -->
+  <div class="scene" id="scene-checkBoss">
+    <h1>🚪 Portão do Boss Final</h1>
+    <div class="story-box" id="bossGateMsg"></div>
+    <div style="text-align:center;" id="bossBtnContainer"></div>
+  </div>
+
+  <!-- ========== DESAFIO 6 — DIFÍCIL BÔNUS (Estilo ENEM completo) ========== -->
+  <div class="scene" id="scene-boss">
+    <div class="boss-arena" style="background:linear-gradient(135deg,#1a0033,#330066); border-color:var(--gold);">
+      <div class="boss-info">
+        <div class="boss-avatar" style="font-size:5em;">👑</div>
+        <div class="boss-hp">
+          <div class="boss-name" style="color:var(--gold); font-size:1.6em;">BOSS FINAL: Estequiometrius, o Lorde dos Cálculos <span class="badge badge-bonus">DIFÍCIL BÔNUS</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp6" style="width:100%; background:linear-gradient(90deg,var(--gold),var(--accent2));"></div></div>
+        </div>
+      </div>
+      <div class="quiz-question">
+        <span class="enem-tag">📝 QUESTÃO ESTILO ENEM · Combustão e Rendimento Real</span>
+        <h3>👑 DESAFIO FINAL — Combustão do Isoctano</h3>
+        <p>O isoctano (C₈H₁₈) é um dos principais componentes da gasolina utilizada nos motores automotivos brasileiros. Sua combustão completa libera grande quantidade de energia, responsável pelo movimento do veículo, mas também produz gás carbônico (CO₂) — um dos principais gases de efeito estufa, associado ao aquecimento global e às mudanças climáticas. Para reduzir essas emissões, governos de diversos países têm investido em combustíveis alternativos e em motores mais eficientes. A equação química balanceada que representa a combustão completa do isoctano é:</p>
+        <div class="formula" style="font-size:1.05em;">2 C₈H₁₈(l) + 25 O₂(g) → 16 CO₂(g) + 18 H₂O(g)</div>
+        <p>Considere que o motor de um automóvel consumiu completamente <strong>114 g de isoctano</strong>, operando com um <strong>rendimento real de 80%</strong> devido a perdas mecânicas e térmicas inerentes ao funcionamento do motor.</p>
+        <p><em>(Dados de massas molares: C = 12 g/mol; H = 1 g/mol; O = 16 g/mol)</em></p>
+        <p><em>Qual é a massa de gás carbônico (CO₂) efetivamente emitida para a atmosfera nesse processo?</em></p>
+        <div class="options" id="opts6">
+          <div class="option" onclick="answerQ(this, false, 6)">A) 44 g</div>
+          <div class="option" onclick="answerQ(this, true, 6)">B) 281,6 g</div>
+          <div class="option" onclick="answerQ(this, false, 6)">C) 352 g</div>
+          <div class="option" onclick="answerQ(this, false, 6)">D) 704 g</div>
+          <div class="option" onclick="answerQ(this, false, 6)">E) 1 408 g</div>
+        </div>
+        <div class="feedback" id="fb6"></div>
+      </div>
+      <div style="text-align:center; display:none;" id="next6">
+        <button class="btn" onclick="goScene('victory')">🏆 RECEBER RECOMPENSA LENDÁRIA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VITÓRIA ========== -->
+  <div class="scene" id="scene-victory">
+    <div class="victory-screen">
+      <div class="trophy">🏆</div>
+      <h1>VITÓRIA LENDÁRIA!</h1>
+      <p style="font-size:1.3em; margin:20px 0;">Você dominou a arte dos <strong>Cálculos Químicos</strong>!</p>
+      <p>Massa atômica ✅ Mol ✅ Avogadro ✅ Massa Molar ✅ Estequiometria ✅</p>
+      <h2 style="margin-top:30px;">🎖️ Conquistas:</h2>
+      <p id="finalStats" style="font-size:1.1em; margin:15px 0;"></p>
+      <div style="margin-top:25px;">
+        <button class="btn" onclick="restart()">🔄 Jogar Novamente</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Salvar Diploma</button>
+      </div>
+      <p style="margin-top:30px; opacity:.7;">⚗️ Continue estudando: agora tente o <strong>Aulão de Química Orgânica</strong>! ⚗️</p>
+    </div>
+  </div>
+
+  <!-- ========== GAME OVER ========== -->
+  <div class="scene" id="scene-gameover">
+    <div class="victory-screen" style="background:linear-gradient(135deg,rgba(255,71,87,.2),rgba(0,0,0,.3)); border-color:var(--danger);">
+      <div class="trophy" style="filter:drop-shadow(0 0 20px var(--danger));">💀</div>
+      <h1 style="background:linear-gradient(90deg,var(--danger),#ff6b9d); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">GAME OVER</h1>
+      <p style="font-size:1.2em; margin:20px 0;">Seus pontos de vida acabaram, jovem aprendiz...</p>
+      <p>Mas todo grande alquimista falha antes de triunfar. Aprenda com seus erros e tente de novo!</p>
+      <div style="margin-top:25px;">
+        <button class="btn btn-danger" onclick="restart()">🔁 Tentar Novamente</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let state = {
+    xp: 0,
+    lives: 3,
+    answered: { 1:null, 2:null, 3:null, 4:null, 5:null, 6:null }
+  };
+
+  function goScene(id){
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('scene-'+id);
+    if(target){
+      target.classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    updateMap(id);
+  }
+
+  function updateMap(id){
+    const nodeMap = {
+      'salao1':1, 'desafio1':1, 'revisao1':1,
+      'salao2':2, 'desafio2':2,
+      'salao3':3, 'desafio3':3, 'revisao3':3,
+      'salao4':4, 'desafio4':4, 'desafio5':4,
+      'checkBoss':5, 'boss':5, 'victory':5
+    };
+    const node = nodeMap[id];
+    if(!node) return;
+    const map = document.getElementById('progressMap');
+    map.querySelectorAll('.map-node').forEach((n,i) => {
+      const num = i+1;
+      n.classList.remove('current','completed','locked');
+      if(num < node) n.classList.add('completed');
+      else if(num === node) n.classList.add('current');
+      else n.classList.add('locked');
+    });
+  }
+
+  function addXP(amount){
+    state.xp += amount;
+    const max = 130;
+    const pct = Math.min(100, (state.xp/max)*100);
+    document.getElementById('xpFill').style.width = pct+'%';
+    document.getElementById('xpText').textContent = state.xp+'/'+max;
+  }
+
+  function loseLife(){
+    state.lives--;
+    const hearts = document.querySelectorAll('#lives .heart');
+    if(hearts[state.lives]) hearts[state.lives].classList.add('lost');
+    if(state.lives <= 0){
+      setTimeout(()=> goScene('gameover'), 1500);
+    }
+  }
+
+  function showAchievement(msg){
+    const el = document.getElementById('achievement');
+    el.textContent = '🏆 ' + msg;
+    el.classList.add('show');
+    setTimeout(()=> el.classList.remove('show'), 3000);
+  }
+
+  function answerQ(elem, isCorrect, qNum){
+    if(state.answered[qNum] !== null) return;
+    const opts = elem.parentElement.querySelectorAll('.option');
+    opts.forEach(o => o.style.pointerEvents='none');
+
+    const fb = document.getElementById('fb'+qNum);
+    const hp = document.getElementById('hp'+qNum);
+    const next = document.getElementById('next'+qNum);
+
+    if(isCorrect){
+      elem.classList.add('correct');
+      hp.style.width = '0%';
+      const xpGain = qNum <= 3 ? 10 : (qNum <= 5 ? 20 : 40);
+      addXP(xpGain);
+      fb.classList.add('show','correct');
+      fb.innerHTML = '✅ <strong>Correto!</strong><br>' + getExplanation(qNum) + '<br><br>+'+xpGain+' XP';
+      state.answered[qNum] = true;
+      if(qNum === 6) showAchievement('Boss Final Derrotado!');
+    } else {
+      elem.classList.add('wrong');
+      opts.forEach(o => { if(o.getAttribute('onclick').includes('true')) o.classList.add('correct'); });
+      hp.style.width = '60%';
+      loseLife();
+      fb.classList.add('show','wrong');
+      fb.innerHTML = '❌ <strong>Resposta incorreta.</strong><br>' + getExplanation(qNum) + '<br><br>-1 ❤️';
+      state.answered[qNum] = false;
+    }
+    if(next) next.style.display = 'block';
+  }
+
+  function getExplanation(q){
+    const exps = {
+      1: '<strong>Resolução:</strong> Aplicando a fórmula da média ponderada → A = (63 × 70 + 65 × 30) / 100 = (4 410 + 1 950) / 100 = 6 360 / 100 = <strong>63,6 u</strong>. Esse é exatamente o valor que aparece para o cobre na Tabela Periódica. <strong>Alternativa B</strong>.',
+      2: '<strong>Resolução:</strong> Pela definição de mol → n° de moléculas = n × N<sub>A</sub> = 0,5 × 6,02 × 10²³ = <strong>3,01 × 10²³ moléculas</strong> de O₂. <strong>Alternativa B</strong>.',
+      3: '<strong>Resolução:</strong> M(CO₂) = 12 + 2 × 16 = 44 g/mol. Aplicando n = m / M → n = 88 / 44 = <strong>2 mols</strong> de CO₂. <strong>Alternativa B</strong>.',
+      4: '<strong>Resolução:</strong> M(N₂) = 28 g/mol; M(NH₃) = 17 g/mol. 28 g de N₂ = 1 mol. Pela proporção 1:2 da equação, 1 mol de N₂ produz 2 mols de NH₃ → m = 2 × 17 = <strong>34 g de amônia</strong>. <strong>Alternativa B</strong>.',
+      5: '<strong>Resolução:</strong> n(NaHCO₃) = 84/84 = 1 mol. Pela proporção 1:1 da equação, 1 mol de bicarbonato produz 1 mol de CO₂. Nas CNTP: V = n × 22,4 = 1 × 22,4 = <strong>22,4 L</strong> de gás carbônico. <strong>Alternativa B</strong>.',
+      6: '<strong>Resolução passo a passo:</strong><br>1) M(C₈H₁₈) = 8(12) + 18(1) = 114 g/mol; M(CO₂) = 44 g/mol.<br>2) n(C₈H₁₈) = 114 / 114 = 1 mol.<br>3) Proporção da equação: 2 mol C₈H₁₈ → 16 mol CO₂, ou seja, 1 mol → 8 mols de CO₂.<br>4) Massa teórica de CO₂ = 8 × 44 = <strong>352 g</strong> (rendimento 100%).<br>5) Aplicando o rendimento real de 80%: 352 × 0,80 = <strong>281,6 g de CO₂</strong>. <strong>Alternativa B</strong>.'
+    };
+    return exps[q] || '';
+  }
+
+  function checkBossUnlock(){
+    const allCorrect = [1,2,3,4,5].every(q => state.answered[q] === true);
+    const msg = document.getElementById('bossGateMsg');
+    const btnC = document.getElementById('bossBtnContainer');
+    if(allCorrect){
+      msg.innerHTML = '<p><span class="narrator">🌟 Voz Mística:</span> "Você acertou TODOS os desafios! O portão do Boss Final brilha em ouro... Você é digno! ✨"</p><p>Prepare-se para o duelo lendário com <strong>Estequiometrius</strong> — uma questão completa no estilo ENEM!</p>';
+      btnC.innerHTML = '<button class="btn" onclick="goScene(\'boss\')">⚔️ ENFRENTAR O BOSS FINAL</button>';
+    } else {
+      msg.innerHTML = '<p><span class="narrator">🌟 Voz Mística:</span> "Jovem... o Boss Final só aparece para os perfeitos. Você cometeu erros pelo caminho — mas isso não é uma derrota!"</p><p>Você ainda concluiu sua jornada com bravura. Para enfrentar o Boss, recomece e acerte todos os desafios.</p>';
+      btnC.innerHTML = '<button class="btn" onclick="goScene(\'victory\')">🏅 Encerrar Jornada</button><button class="btn btn-secondary" onclick="restart()">🔄 Tentar tudo de novo</button>';
+    }
+    goScene('checkBoss');
+  }
+
+  function restart(){
+    state = { xp:0, lives:3, answered:{1:null,2:null,3:null,4:null,5:null,6:null} };
+    document.getElementById('xpFill').style.width = '0%';
+    document.getElementById('xpText').textContent = '0/130';
+    document.querySelectorAll('.heart').forEach(h => h.classList.remove('lost'));
+    document.querySelectorAll('.feedback').forEach(f => { f.classList.remove('show','correct','wrong'); f.innerHTML=''; });
+    document.querySelectorAll('.option').forEach(o => { o.classList.remove('correct','wrong'); o.style.pointerEvents='auto'; });
+    document.querySelectorAll('.boss-hp-fill').forEach(h => h.style.width = '100%');
+    document.querySelectorAll('[id^="next"]').forEach(n => n.style.display = 'none');
+    goScene('intro');
+  }
+
+  const obs = new MutationObserver(()=>{
+    const vic = document.getElementById('scene-victory');
+    if(vic.classList.contains('active')){
+      const corrects = Object.values(state.answered).filter(v => v===true).length;
+      const total = Object.values(state.answered).filter(v => v!==null).length;
+      document.getElementById('finalStats').innerHTML =
+        '✨ XP Total: <strong>'+state.xp+'</strong><br>'+
+        '🎯 Acertos: <strong>'+corrects+'/'+total+'</strong><br>'+
+        '❤️ Vidas restantes: <strong>'+state.lives+'</strong>';
+    }
+  });
+  obs.observe(document.body, {attributes:true, subtree:true, attributeFilter:['class']});
+
+  addXP(0);
+</script>
+
+</body>
+</html>
